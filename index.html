@@ -215,7 +215,8 @@ body.scene #dialogueBox{animation:dialogShake .14s linear infinite!important}
 .navbtn.pulse{animation:navPulse .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes navPulse{0%{transform:scale(1)}40%{transform:scale(1.28);filter:brightness(1.4)}100%{transform:scale(1)}}
 #toasts{z-index:160}
-#tutorialHint{position:fixed;z-index:170;left:16px;top:50%;display:flex;align-items:center;gap:12px;padding:12px 17px;border-radius:16px;background:linear-gradient(110deg,#ff79b7,#9878e5);border:2px solid #fff;box-shadow:0 8px 30px #090315aa;color:#fff;font-weight:950;max-width:min(340px,70vw);animation:hintBob 1s ease-in-out infinite alternate;pointer-events:none}#tutorialHint[hidden]{display:none}#tutorialHint .hint-arrow{font-size:36px;animation:hintArrow  .65s ease-in-out infinite alternate}#tutorialHint.to-wardrobe{left:110px;top:42%}#tutorialHint.to-wardrobe .hint-arrow{transform:rotate(0deg)}#tutorialHint.to-upgrades{left:clamp(500px,calc(17vw + 390px),660px);top:112px}#tutorialHint.to-upgrades .hint-arrow{transform:rotate(180deg)}@keyframes hintBob{to{transform:translateY(-8px)}}@keyframes hintArrow{to{translate:8px 0;scale:1.15}}
+#tutorialHint{position:fixed;z-index:170;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:linear-gradient(125deg,#ff79b7 0%,#a879ee 58%,#718df5 100%);border:1.5px solid rgba(255,255,255,.95);color:#fff;font-weight:1000;letter-spacing:.02em;max-width:min(340px,calc(100vw - 24px));box-shadow:0 12px 30px rgba(20,8,40,.38),inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;isolation:isolate;animation:guideBob 2.1s ease-in-out infinite;will-change:transform}#tutorialHint[hidden]{display:none}#tutorialHint:after{content:"";position:absolute;inset:-4px;border:1px solid rgba(255,230,246,.72);border-radius:22px;pointer-events:none;animation:guideHalo 2.6s ease-out infinite}#tutorialHint .hint-arrow{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.2);font-size:27px;line-height:1;color:#fff;text-shadow:0 2px 8px rgba(70,30,100,.45);animation:guideArrow 1.05s ease-in-out infinite}#tutorialHint b{font-size:clamp(12px,1.5vw,15px);line-height:1.3;text-shadow:0 1px 3px rgba(65,24,92,.25)}#tutorialHint.to-hero .hint-arrow{animation-name:guideArrowUp}#tutorialHint.to-wardrobe .hint-arrow,#tutorialHint.to-characters .hint-arrow{animation-name:guideArrowLeft}#tutorialHint.to-upgrades .hint-arrow{animation-name:guideArrowDown}@keyframes guideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes guideHalo{0%{transform:scale(.985);opacity:.65}100%{transform:scale(1.055);opacity:0}}@keyframes guideArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}@keyframes guideArrowLeft{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}@keyframes guideArrowUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes guideArrowDown{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media(max-width:650px){#tutorialHint{max-width:min(260px,calc(100vw - 90px));padding:10px 12px;gap:8px;border-radius:15px}#tutorialHint .hint-arrow{width:29px;height:29px;flex-basis:29px;font-size:23px}#tutorialHint b{font-size:11px}}
 
 /* Новая система персонажей и гардероба */
 .inventory-panel,.task-panel{display:none!important}
@@ -254,9 +255,8 @@ body.character-transition #charwrap{filter:drop-shadow(0 0 28px #ff8ac8);transfo
 <section id="upgradeDock" aria-label="Улучшение дохода"><div class="dock-income"><span>Доход за поглаживание<br><small style="font-size:13px;font-weight:800;opacity:.9">Каждые 0,3 секунды</small></span><strong id="dockPower">+4</strong></div><div class="dock-cost" id="dockCost">70 🪙</div><button id="dockBuy" onclick="buyUpgrade()">УЛУЧШИТЬ ДОХОД</button><div class="dock-level" id="dockLevel">0</div></section>
 <div class="side left">
 <div class="navitem"><button class="navbtn" id="wardrobeBtn" aria-label="Наряды" style="background-image:url('btn_wardrobe.png')" onclick="openModal('wardrobe')"></button><small>НАРЯДЫ</small></div>
-<div class="navitem"><button class="navbtn" aria-label="Персонажи" style="background-image:url('btn_profile.png')" onclick="openModal('characters')"></button><small>ПЕРСОНАЖИ</small></div></div>
+<div class="navitem"><button class="navbtn" id="charactersBtn" aria-label="Персонажи" style="background-image:url('btn_profile.png')" onclick="openModal('characters')"></button><small>ПЕРСОНАЖИ</small></div></div>
 <div class="side right">
-<div class="navitem"><button class="navbtn" aria-label="Профиль" style="background-image:url('btn_profile.png')" onclick="openModal('profile')"></button><small>ПРОФИЛЬ</small></div>
 <div class="navitem"><button class="navbtn" aria-label="Настройки" style="background-image:url('btn_settings.png')" onclick="openModal('settings')"></button><small>НАСТРОЙКИ</small></div></div>
 <div class="flirt-panel"><div class="flirt-head"><span><i data-ico="heart.png"></i> СИМПАТИЯ</span><span class="flirt-value" id="flirtValue">0%</span></div><div class="flirt-meter"><i id="flirtFill"></i></div><div class="flirt-caption" id="flirtCaption">Женя пока привыкает к тебе</div></div>
 <div class="charwrap" id="charwrap"><div class="placeholder" id="placeholder">Здесь появится Женя<span class="ph-file">zhenya_idle.png</span></div><img id="hero" src="zhenya_idle.png" alt="Женя" draggable="false" hidden><div class="loved-tag" id="lovedTag" hidden>loved.png</div><div class="loved-tag" id="flirtTag" style="top:11%" hidden>zhenya_flirt.png</div></div>
@@ -354,7 +354,7 @@ let saveTimer = null;
 function dayKey(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function doSave() {
   if (!loaded) return;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({seen, coins, power, upgrade, look, flirtClaimed, flirt, tierReached, tutorialDone, completedTasks, petCount, giftCount, streak, lastDay, ach, taskStage, levelReached, flirtScene, cocoa:inventory.cocoa})); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({seen, coins, power, upgrade, look, flirtClaimed, flirt, tierReached, tutorialDone, completedTasks, petCount, giftCount, streak, lastDay, ach, taskStage, levelReached, flirtScene, cocoa:inventory.cocoa, tutorialNudge})); } catch (e) {}
 }
 function saveGame(now) { if (now) { doSave(); return; } if (saveTimer) return; saveTimer = setTimeout(() => { saveTimer = null; doSave(); }, 400); }
 function loadGame() {
@@ -364,7 +364,7 @@ function loadGame() {
       seen = !!d.seen; coins = d.coins | 0; power = d.power || 1; upgrade = d.upgrade | 0;
       flirtClaimed = !!d.flirtClaimed; look = (d.look === "flirt" && flirtClaimed) ? "flirt" : "default"; flirt = d.flirt | 0; tierReached = d.tierReached | 0; tutorialDone = !!d.tutorialDone; completedTasks = d.completedTasks | 0;
       petCount = d.petCount | 0; giftCount = d.giftCount | 0; streak = d.streak || 1; lastDay = d.lastDay || ""; ach = Array.isArray(d.ach) ? d.ach : [];
-      taskStage = d.taskStage | 0; flirtScene = !!d.flirtScene; inventory.cocoa = d.cocoa | 0; levelReached = d.levelReached || 1;
+      taskStage = d.taskStage | 0; flirtScene = !!d.flirtScene; inventory.cocoa = d.cocoa | 0; levelReached = d.levelReached || 1; tutorialNudge = Number.isInteger(d.tutorialNudge) ? d.tutorialNudge : 0;
       level = 1 + Math.floor(coins / 100); levelReached = Math.max(levelReached, level);
       $("hero").src = LOOKS[look].sprites[0];
     }
@@ -430,6 +430,7 @@ function update() {
   $("coins").textContent = coins; $("level").textContent = level; $("power").textContent = power; $("streak").textContent = streak;
   updateFlirt();
   if (typeof renderUpgradeDock === "function") renderUpgradeDock();
+  if (gameStarted && tutorialNudge === 3 && coins >= 300) showTutorialHint(4);
   checkAchievements();
   saveGame();
 }
@@ -752,6 +753,7 @@ function finishPetTutorial() {
 }
 function startFlirtScene() {
   if (sceneLock) return;
+  hideTutorialHint();
   sceneLock = true;                                      // полностью блокируем игру
   endPet(); petSound.pause();                            // стоп поглаживания и ggh.mp3
   if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
@@ -810,6 +812,11 @@ function startGame() {
     runIntro(); return;
   }
   playEntrance();
+  if(flirtClaimed&&tutorialNudge===0){
+    tutorialNudge=(ownedLooks.zhenya||[]).includes('summer')?6:1;
+    setTimeout(()=>showTutorialHint(tutorialNudge),950);
+    saveGame(true);
+  }
   const today = dayKey(0); let bonusLine = null;
   if (lastDay !== today) {                       // новый день: награда и серия
     streak = lastDay === dayKey(-1) ? streak + 1 : 1; lastDay = today;
@@ -819,7 +826,7 @@ function startGame() {
   }
   setTimeout(() => {
     document.body.classList.remove("pre-ui");
-    if (bonusLine) runLines([{text:bonusLine, mood:1}], loadTask); else loadTask();
+    if (bonusLine) runLines([{text:bonusLine, mood:1}], () => { loadTask(); }); else { loadTask(); }
     if (flirtScene && !flirtClaimed) setTimeout(showOutfitReward, 1500);
   }, 900);
 }
@@ -995,6 +1002,7 @@ function chooseLook(id) {
 }
 // ---------- Окно «Открыт новый наряд» ----------
 function showOutfitReward() {
+  hideTutorialHint();
   if (flirtClaimed || rewardOpen) return;
   rewardOpen = true;
   const box = $("outfitReward"), card = $("orCard");
@@ -1015,7 +1023,7 @@ function claimOutfit() {
   setTimeout(() => {                                                    // карточка «улетела» в кнопку «Наряды»
     box.hidden = true; box.className = ""; rewardOpen = false;
     btn.classList.add("pulse"); setTimeout(() => btn.classList.remove("pulse"), 750);
-    toast("Наряд добавлен", "Выбрать его можно в «Наряды»", "ach.png");showTutorialHint(1);
+    toast("Наряд добавлен", "Загляни в «Наряды» и примерь открытый образ", "ach.png");tutorialNudge=1;showTutorialHint(1);saveGame(true);
   }, 600);
 }
 $("orBtn").addEventListener("click", claimOutfit);
@@ -1044,8 +1052,41 @@ let characterLooks={zhenya:'default',polina:'default',masha:'default'};
 let characterAffection={zhenya:0,polina:0,masha:0};
 let upgradeIncomeLevel=0;
 let tutorialNudge=0;
-function hideTutorialHint(){const h=$('tutorialHint');if(h)h.hidden=true;}
-function showTutorialHint(stage){tutorialNudge=stage;const h=$('tutorialHint');if(!h)return;h.hidden=false;h.classList.toggle('to-wardrobe',stage===1);h.classList.toggle('to-upgrades',stage===3);h.querySelector('b').textContent=stage===1?'ЗАГЛЯНИ В НАРЯДЫ!':'УЛУЧШАЙ ПОГЛАЖИВАНИЕ И ПЕРЕОДЕВАЙ ИХ!';}
+function hideTutorialHint(){
+ const h=$('tutorialHint');
+ if(h){h.hidden=true;h.style.left='';h.style.top='';h.style.transform='';}
+}
+function showTutorialHint(stage){
+ tutorialNudge=stage;
+ const h=$('tutorialHint');if(!h)return;
+ // Во время сцен, диалоговых затемнений и открытых окон подсказка не висит поверх интерфейса.
+ if(sceneLock||document.body.classList.contains('scene')||currentModal||rewardOpen){hideTutorialHint();return;}
+ const copy={
+  1:['ОТКРОЙ «НАРЯДЫ» И ПРИМЕРЬ ДОСТУПНЫЙ ОБРАЗ','wardrobeBtn','←'],
+  2:['ГЛАДЬ ЖЕНЮ, ЗАРАБАТЫВАЙ МОНЕТЫ И УЛУЧШАЙ ДОХОД','upgradeDock','↓'],
+  4:['НАКОПИЛ 300 МОНЕТ! ОТКРОЙ «НАРЯДЫ» И КУПИ «ЛЕТНИЙ СЕКРЕТ ♥»','wardrobeBtn','←'],
+  6:['ОТКРОЙ «ПЕРСОНАЖИ» И ВЫБЕРИ ДРУГУЮ ГЕРОИНЮ','charactersBtn','←']
+ };
+ const item=copy[stage];if(!item){hideTutorialHint();return;}
+ h.hidden=false;h.className='';h.querySelector('b').textContent=item[0];h.querySelector('.hint-arrow').textContent=item[2];
+ requestAnimationFrame(()=>{
+  if(h.hidden||sceneLock||currentModal||rewardOpen||document.body.classList.contains('scene'))return;
+  const target=$(item[1]);if(!target)return;
+  const r=target.getBoundingClientRect(),w=h.offsetWidth,hh=h.offsetHeight;
+  let left,top;
+  if(stage===2){
+   // Ставим карточку ниже всего блока улучшения, не перекрывая сумму и текст кнопки.
+   left=Math.max(12,Math.min(innerWidth-w-12,r.left+(r.width-w)/2));
+   top=r.bottom+12;
+   if(top+hh>innerHeight-12)top=Math.max(12,r.top-hh-12);
+  }else{
+   left=Math.min(innerWidth-w-12,Math.max(12,r.right+12));
+   if(left+w>innerWidth-12)left=Math.max(12,r.left-w-12);
+   top=Math.min(innerHeight-hh-12,Math.max(12,r.top+(r.height-hh)/2));
+  }
+  h.style.left=left+'px';h.style.top=top+'px';h.style.transform='none';
+ });
+}
 const CHARACTER_LINES={
  zhenya:[['Мне нравится, когда ты остаёшься рядом…','Ты сегодня особенно внимательный. 💗','Хи-хи, от твоих прикосновений я совсем смущаюсь.'],['Ты умеешь заставить меня улыбнуться.','Мне так спокойно с тобой…','Кажется, я начинаю ждать наших встреч.']],
  polina:[['Привет! Не ожидала, что ты заглянешь.','Ой, щекотно! Ты всегда такой заботливый?','Мне нравится проводить с тобой время.'],['Ты умеешь поднять мне настроение.','Может, задержишься ещё ненадолго?','Кажется, я тебе уже доверяю… 💕']],
@@ -1059,7 +1100,7 @@ function setMood(index){
  $('speaker').textContent=CAST[activeCharacter].name;
 }
 function renderCharacters(){
- const cards=Object.entries(CAST).map(([id,c])=>`<button class="character-card ${id===activeCharacter?'active':''}" onclick="switchCharacter('${id}')"><img src="${c.looks[characterLooks[id]].sprites[0]}" alt=""><b>${c.name}</b><small class="upgrade-level">Симпатия: ${characterAffection[id]}%</small></button>`).join('');
+ const cards=Object.entries(CAST).map(([id,c])=>`<button class="character-card ${id===activeCharacter?'active':''}" onclick="switchCharacter('${id}')"><img src="${c.looks[characterLooks[id]].sprites[0]}" alt=""><b>${c.name}</b><small class="upgrade-level">Симпатия: ${Math.round(characterAffection[id])}%</small></button>`).join('');
  $('modalContent').innerHTML=`<h2>Персонажи</h2><p class="muted">Выбери, с кем провести время</p><div class="character-grid">${cards}</div>`;
 }
 function switchCharacter(id){
@@ -1070,7 +1111,7 @@ function switchCharacter(id){
   activeCharacter=id; look=characterLooks[id]; flirt=characterAffection[id]||0; updateFlirt(); const L=activeLook(); $('hero').src=L.sprites[0]; $('hero').alt=CAST[id].name;
   $('speaker').textContent=CAST[id].name; $('line').textContent=CHARACTER_LINES[id][0][0];
   $('curtainLeft').classList.add('opening');$('curtainRight').classList.add('opening');$('charwrap').classList.remove('entering');void $('charwrap').offsetWidth;$('charwrap').classList.add('entering');
-  setTimeout(()=>{$('curtainLeft').classList.remove('closed','opening');$('curtainRight').classList.remove('closed','opening');document.body.classList.remove('character-transition');sceneLock=false;closeModal();showDialogue(CHARACTER_LINES[id][0][0],1);},430);
+  setTimeout(()=>{$('curtainLeft').classList.remove('closed','opening');$('curtainRight').classList.remove('closed','opening');document.body.classList.remove('character-transition');sceneLock=false;if(tutorialNudge===7){hideTutorialHint();tutorialNudge=8;saveGame(true);}closeModal();showDialogue(CHARACTER_LINES[id][0][0],1);},430);
  },360);
 }
 function renderWardrobe(){
@@ -1085,8 +1126,8 @@ function renderWardrobe(){
  $('modalContent').innerHTML=`<section class="shop-main" style="width:100%;height:100%;overflow-y:auto;padding:30px"><header class="shop-header"><div><div class="shop-kicker">ГАРДЕРОБ · ${c.name.toUpperCase()}</div><h2>Наряды ${c.name}</h2><p>Здесь собраны только образы выбранного персонажа</p></div><div class="shop-wallet">🪙 <b>${coins}</b></div></header><div class="look-grid">${cards}</div></section>`;
 }
 function setWardrobeCharacter(id){return;}
-function chooseCharacterLook(id){const who=wardrobeCharacter;if(!ownedLooks[who].includes(id))return;characterLooks[who]=id;if(who===activeCharacter){look=id;setMood(moodIndex);}renderWardrobe();saveGame(true);}
-function buyCharacterLook(id){const who=wardrobeCharacter,L=CAST[who].looks[id];if(!L||ownedLooks[who].includes(id))return;if(coins<L.price){toast('Не хватает монет','Поглаживай, чтобы накопить','coin.png');return;}coins-=L.price;ownedLooks[who].push(id);characterLooks[who]=id;if(who===activeCharacter){look=id;setMood(0);}update();renderWardrobe();saveGame(true);toast('Новый наряд!',L.name,'heart.png');}
+function chooseCharacterLook(id){const who=wardrobeCharacter;if(!ownedLooks[who].includes(id))return;characterLooks[who]=id;if(who===activeCharacter){look=id;setMood(moodIndex);}if(tutorialNudge===1&&who==='zhenya'&&id==='flirt'){tutorialNudge=2;saveGame(true);}renderWardrobe();saveGame(true);}
+function buyCharacterLook(id){const who=wardrobeCharacter,L=CAST[who].looks[id];if(!L||ownedLooks[who].includes(id))return;if(coins<L.price){toast('Не хватает монет','Поглаживай, чтобы накопить','coin.png');return;}coins-=L.price;ownedLooks[who].push(id);characterLooks[who]=id;if(who===activeCharacter){look=id;setMood(0);}if(tutorialNudge===5&&who==='zhenya'&&id==='summer'){tutorialNudge=6;hideTutorialHint();}update();renderWardrobe();saveGame(true);toast('Новый наряд!',L.name,'heart.png');if(tutorialNudge===6){closeModal();showTutorialHint(6);}}
 function renderShop(){
  const cost=Math.round(35*Math.pow(1.32,upgradeIncomeLevel));
  const nextPower=power+8;
@@ -1094,16 +1135,31 @@ function renderShop(){
 }
 function upgradeCost(){return Math.round(35*Math.pow(1.32,upgradeIncomeLevel));}
 function renderUpgradeDock(){const dock=$('upgradeDock');if(!dock)return;const cost=upgradeCost();$('dockPower').textContent='+'+power;$('dockCost').textContent='Следующее улучшение: '+cost+' 🪙';$('dockBuy').disabled=coins<cost;$('dockBuy').textContent=coins<cost?'НУЖНО БОЛЬШЕ МОНЕТ':'УВЕЛИЧИТЬ ДОХОД';$('dockLevel').textContent='Уровень улучшения: '+upgradeIncomeLevel;}
-function buyUpgrade(){const cost=upgradeCost();if(coins<cost){toast('Не хватает монет','Погладь персонажа, чтобы накопить','coin.png');return;}coins-=cost;upgradeIncomeLevel++;upgrade++;power+=8;update();renderUpgradeDock();if(tutorialNudge===3){hideTutorialHint();tutorialNudge=4;}saveGame(true);} 
+function buyUpgrade(){const cost=upgradeCost();if(coins<cost){toast('Не хватает монет','Поглаживай Женю, чтобы накопить на улучшение','coin.png');return;}coins-=cost;upgradeIncomeLevel++;upgrade++;power+=8;update();renderUpgradeDock();if(tutorialNudge===2){tutorialNudge=3;if(coins>=300)showTutorialHint(4);saveGame(true);}saveGame(true);} 
 function openModal(which,sub){
- if(which==='shop'&&tutorialNudge===3){hideTutorialHint();tutorialNudge=4;}
- if(which==='characters'){currentModal='characters';renderCharacters();$('modalWindow').classList.remove('shop-modal');$('shade').classList.add('open');return;}
- if(which==='wardrobe'){wardrobeCharacter=activeCharacter;currentModal='wardrobe';$('modalWindow').classList.add('shop-modal');renderWardrobe();$('shade').classList.add('open');if(tutorialNudge===1){tutorialNudge=2;hideTutorialHint();}return;}
+ hideTutorialHint();
+ if(which==='characters'){
+  if(tutorialNudge===6){hideTutorialHint();tutorialNudge=7;saveGame(true);}
+  currentModal='characters';renderCharacters();$('modalWindow').classList.remove('shop-modal');$('shade').classList.add('open');return;
+ }
+ if(which==='wardrobe'){
+  wardrobeCharacter=activeCharacter;currentModal='wardrobe';$('modalWindow').classList.add('shop-modal');
+  if(tutorialNudge===1){hideTutorialHint();}
+  if(tutorialNudge===4){hideTutorialHint();tutorialNudge=5;}
+  renderWardrobe();$('shade').classList.add('open');return;
+ }
  if(which==='shop'){renderUpgradeDock();return;}
  currentModal=which;$('modalWindow').classList.remove('shop-modal');let content='';
- if(which==='profile')content=`<h2>Профиль</h2><div class="item"><b>Монеты</b><b>${coins} 🪙</b></div><div class="item"><b>Доход за 0,3 с</b><b>+${power}</b></div><div class="item"><b>Улучшения</b><b>${upgradeIncomeLevel}</b></div><div class="item"><b>Персонажи</b><b>3</b></div>`;
  if(which==='settings')content=`<h2>Настройки</h2><p class="muted">Прогресс сохраняется автоматически в браузере.</p><button class="action" onclick="resetGame()">Сбросить прогресс</button>`;
  $('modalContent').innerHTML=content;$('shade').classList.add('open');
+}
+function closeModal(){
+ const wasWardrobe=currentModal==='wardrobe';
+ $('shade').classList.remove('open');$('modalWindow').classList.remove('shop-modal');currentModal='';
+ if(wasWardrobe&&!sceneLock&&!rewardOpen){
+  if(tutorialNudge===2)showTutorialHint(2);
+  else if(tutorialNudge===5)showTutorialHint(4);
+ }
 }
 // Переопределяем обработчики поглаживания: персонаж и его симпатия учитываются отдельно.
 const oldPetTick=petTick;
