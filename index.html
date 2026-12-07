@@ -1,0 +1,983 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Женя МОД: переодевание</title>
+<!-- Шрифт заставки. Для Яндекс Игр положи файл шрифта рядом и подключи через @font-face вместо этой ссылки. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+<style>
+:root{--glass:rgba(30,18,48,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:white}
+body{background:#342b4a url("fon.jpg") center/cover no-repeat}body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#140f2590,transparent 30%,transparent 70%,#140f2590),linear-gradient(0deg,#110c1e70,transparent 40%);pointer-events:none}
+#game{position:relative;width:100%;height:100%;min-height:480px}.topbar{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:4}.stat{background:var(--glass);border:1px solid #ffffff45;backdrop-filter:blur(12px);padding:9px 16px;border-radius:99px;font-weight:850;white-space:nowrap}
+.side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}.left{left:18px}.right{right:18px}
+.navitem{display:flex;flex-direction:column;align-items:center;gap:5px}.navitem small{font-size:11px;font-weight:950;letter-spacing:.04em;text-shadow:0 2px 5px #160d27;background:rgba(25,14,39,.72);padding:4px 9px;border-radius:8px;white-space:nowrap}.navbtn{width:90px;height:90px;border-radius:21px;border:1px solid #ffffff80;background:#9a6bd5;box-shadow:0 12px 25px #080512b8,0 4px 0 #39234f, inset 0 1px 2px #ffffff70;cursor:pointer;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background-size:cover;background-position:center;position:relative;overflow:hidden}.navbtn:before{content:"";position:absolute;inset:0;background:#24132f35}.navbtn span,.navbtn small{position:relative;text-shadow:0 2px 5px #24132f}.navbtn span{display:none}.navbtn small{display:none}
+@keyframes heroHop{0%,100%{transform:translateY(0)}35%{transform:translateY(-20px)}65%{transform:translateY(-5px)}}#hero.hop{animation:heroHop .42s ease-out}.charwrap{position:absolute;inset:9% 14% 7%;display:flex;justify-content:center;align-items:center;z-index:1}#hero{touch-action:none;user-select:none;-webkit-user-drag:none;max-width:min(70vw,620px);max-height:82vh;object-fit:contain;cursor:grab;filter:drop-shadow(0 15px 18px #10091d80)}.placeholder{font-size:clamp(22px,4vw,38px);text-align:center;text-shadow:0 3px 10px #241332}
+.clickhint{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);font-weight:800;text-shadow:0 2px 8px #241332;z-index:2;pointer-events:none}.float{position:fixed;z-index:14;font-weight:1000;font-size:clamp(42px,5vw,62px);letter-spacing:-.04em;color:#fff1a8;-webkit-text-stroke:1px rgba(255,255,255,.55);text-shadow:0 4px 0 rgba(174,91,42,.35),0 0 18px rgba(255,217,126,.9),0 5px 18px #332047;pointer-events:none;white-space:nowrap;animation:coinRise 1.25s cubic-bezier(.18,.72,.25,1) forwards}@keyframes coinRise{0%{transform:translateY(18px) scale(.72);opacity:0}16%{transform:translateY(0) scale(1.12);opacity:1}35%{transform:translateY(-5px) scale(1);opacity:1}100%{transform:translateY(-112px) scale(1.08);opacity:0}}
+@keyframes dialogueHop{0%,100%{transform:translateY(0)}35%{transform:translateY(-7px)}70%{transform:translateY(1px)}}
+.dialogue.jump{animation:dialogueHop .32s ease-out}
+.bottom-ui{position:absolute;z-index:5;left:50%;bottom:clamp(100px,17vh,190px);transform:translateX(-50%);width:min(1200px,calc(100% - 250px));display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:14px;align-items:stretch;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.9,.3,1)}
+body.pre-ui .bottom-ui{opacity:0;transform:translateX(-50%) translateY(46px);pointer-events:none}
+.dialogue{position:relative;z-index:5;min-height:clamp(190px,27vh,260px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(115deg,rgba(255,86,166,.46),rgba(207,101,205,.42) 54%,rgba(142,108,220,.40));border:1px solid rgba(255,225,244,.7);border-radius:30px;padding:24px 34px 28px;box-shadow:0 18px 46px rgba(13,5,28,.42),inset 0 1px 0 rgba(255,255,255,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden}
+.dialogue.clickable{cursor:pointer}
+.dialogue:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 52%);pointer-events:none}
+.name{position:relative;font-size:14px;letter-spacing:.15em;text-transform:uppercase;color:#fff;font-weight:950;margin-bottom:8px;text-shadow:0 2px 8px rgba(74,22,67,.55)}
+.line{position:relative;font-size:clamp(19px,2.15vw,27px);line-height:1.42;min-height:2.84em;padding-right:34px;font-weight:600;text-shadow:0 2px 10px rgba(60,15,60,.65),0 0 2px rgba(60,15,60,.5)}
+.next{position:absolute;right:26px;bottom:15px;font-size:13px;color:#fff;opacity:.9;letter-spacing:.14em;font-weight:900;text-shadow:0 2px 6px rgba(60,15,60,.5)}
+.dialogue.clickable .next{animation:nextBlink 1s ease-in-out infinite}
+@keyframes nextBlink{50%{transform:translateY(4px);opacity:.5}}
+.compliment-options{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.compliment-options[hidden]{display:none}
+.compliment-choice{min-height:72px;border:1.5px solid rgba(255,255,255,.55);background:rgba(66,26,78,.5);color:#fff;border-radius:18px;padding:14px 20px;text-align:left;font:800 clamp(16px,1.6vw,21px)/1.25 system-ui;text-shadow:0 1px 5px rgba(40,10,50,.6);cursor:pointer;transition:background .15s,transform .15s,border-color .15s,box-shadow .15s}
+.compliment-choice:hover{background:rgba(255,160,215,.42);border-color:#fff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(60,10,70,.35)}
+.inventory-panel{min-width:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 7px 9px;border-radius:22px;background:linear-gradient(165deg,rgba(70,38,98,.8),rgba(33,19,55,.74));border:1px solid rgba(255,214,238,.4);box-shadow:0 14px 32px rgba(10,5,23,.4),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.inventory-title{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:950;letter-spacing:.16em;color:#ffd8eb}.inventory-title:before,.inventory-title:after{content:"";width:9px;height:1px;background:linear-gradient(90deg,transparent,#ffb8dc)}.inventory-title:after{transform:scaleX(-1)}
+.inventory-slots{display:flex;justify-content:center}
+.inventory-slot{width:88px;height:88px;border:1.5px dashed rgba(255,255,255,.3);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.38);background:rgba(255,255,255,.05);box-shadow:inset 0 3px 12px rgba(10,5,23,.35);font-size:10px;font-weight:850;letter-spacing:.14em;text-align:center;position:relative}
+.inventory-slot.has-item{border:1.5px solid rgba(255,224,242,.9);background:linear-gradient(150deg,rgba(255,150,205,.5),rgba(142,108,220,.45));color:#fff;letter-spacing:0;cursor:grab;touch-action:none;user-select:none;justify-content:space-between;gap:3px;padding:6px 5px 5px;box-shadow:0 8px 20px rgba(255,110,180,.28),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s;animation:slotGlow 2.4s ease-in-out infinite}
+.inventory-slot.has-item:hover{transform:translateY(-3px) scale(1.03)}.inventory-slot.has-item:active{cursor:grabbing;transform:scale(.97)}
+.inventory-slot-name{font-size:10px;font-weight:950;letter-spacing:.04em;text-shadow:0 1px 4px rgba(60,15,60,.6);pointer-events:none}
+.inventory-count{position:absolute;right:-7px;top:-8px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;border-radius:20px;background:#ff6eac;border:1.5px solid #ffe1f0;font-weight:950;font-size:11px;box-shadow:0 3px 8px rgba(255,80,160,.45);pointer-events:none}
+@keyframes slotGlow{50%{box-shadow:0 8px 26px rgba(255,130,195,.55),inset 0 1px 0 rgba(255,255,255,.5)}}
+.item-art{position:relative;display:grid;place-items:center;width:100%;flex:1;min-height:0;border-radius:12px;background:rgba(20,8,38,.3);border:1px dashed rgba(255,255,255,.45);overflow:hidden}
+.item-art img{display:none;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(51,32,71,.5));pointer-events:none}
+.item-art.has-img{border-color:transparent;background:none}.item-art.has-img img{display:block}
+.item-file{font:800 10px/1.15 ui-monospace,Menlo,Consolas,monospace;color:#ffe9f6;text-align:center;word-break:break-all;padding:2px;pointer-events:none}.item-art.has-img .item-file{display:none}
+.product-art .item-art{height:100%;width:calc(100% - 16px);margin:0 8px}.product-art .item-file{font-size:12px}
+.inventory-hint{font-size:9px;line-height:1.2;color:#e9ddec;text-align:center}
+.task-panel{display:none!important;position:absolute;z-index:4;left:50%;bottom:232px;transform:translateX(-50%);width:min(690px,calc(100% - 280px));padding:13px 16px 12px;border-radius:18px;background:rgba(32,19,48,.66);border:1px solid rgba(255,255,255,.3);box-shadow:0 10px 28px rgba(10,5,23,.35);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.task-kicker{font-size:9px;font-weight:950;letter-spacing:.16em;color:#ffc9e5;opacity:.95}.task-title{font-size:16px;font-weight:950;line-height:1.2;margin-top:2px}.task-reward{white-space:nowrap;font-size:13px;font-weight:950;color:#ffe5a5;background:rgba(255,210,119,.13);border:1px solid rgba(255,220,146,.27);padding:6px 9px;border-radius:11px}.task-desc{font-size:12px;color:#f0e5f5;margin-top:5px;line-height:1.35}.task-bottom{display:flex;align-items:center;gap:9px;margin-top:9px}.task-progress{height:7px;flex:1;background:rgba(255,255,255,.16);border-radius:20px;overflow:hidden}.task-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff9acb,#ffe2f0);border-radius:20px;transition:width .2s}.task-progress-text{font-size:11px;min-width:38px;text-align:right;color:#fff1f9;font-weight:850}.task-action{display:none!important}
+.flirt-panel{position:absolute;z-index:4;right:112px;top:76px;width:104px;padding:12px 10px;border-radius:22px;background:linear-gradient(160deg,rgba(48,25,65,.82),rgba(28,17,48,.72));border:1px solid rgba(255,220,243,.38);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 34px rgba(10,5,23,.38),inset 0 1px 0 rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
+.flirt-head{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:11px;font-weight:950;letter-spacing:.07em}.flirt-value{color:#ffd4ec;font-size:20px;font-variant-numeric:tabular-nums}.flirt-meter{height:clamp(110px,22vh,200px);width:22px;margin:4px auto 2px;border-radius:24px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);overflow:hidden;display:flex;align-items:flex-end;box-shadow:inset 0 2px 8px rgba(0,0,0,.18)}.flirt-meter i{display:block;width:100%;height:0;border-radius:22px;background:linear-gradient(0deg,#ff72b5,#ffb2d7 58%,#fff0a8);transition:height .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 16px rgba(255,139,195,.45)}.flirt-caption{font-size:10px;color:#f0ddec;margin-top:2px;line-height:1.3;text-align:center;min-height:38px;display:flex;align-items:center}
+.pet-guide{position:absolute;z-index:3;width:240px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;user-select:none;transition:opacity .3s}
+.pet-guide[hidden]{display:none}
+.pet-guide.active{opacity:.5}
+.pet-guide-title{white-space:nowrap;text-align:center;font-size:clamp(20px,2.2vw,28px);font-weight:1000;letter-spacing:.05em;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(177,42,119,.7),0 0 18px rgba(255,149,207,.55)}
+.pet-guide-ring{position:relative;width:96px;height:96px;animation:petFade 1s ease-in-out infinite}
+.pet-guide-ring:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,214,238,.35)}
+.pet-guide-ring i{position:absolute;inset:0;border-radius:50%;animation:petSpin 1s linear infinite}
+.pet-guide-ring i:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0,transparent 45%,rgba(255,150,210,.9) 100%);-webkit-mask:radial-gradient(circle farthest-side,transparent 0 80%,#000 82% 98%,transparent 100%);mask:radial-gradient(circle farthest-side,transparent 0 80%,#000 82% 98%,transparent 100%)}
+.pet-guide-ring i:after{content:"";position:absolute;left:50%;top:0;width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffb6de 58%,transparent 75%);box-shadow:0 0 14px #ff8bc7}
+.pet-guide-progress{width:90px;height:4px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.25)}
+.pet-guide-progress i{display:block;width:0;height:100%;border-radius:12px;background:linear-gradient(90deg,#fff0f8,#ff91c7);box-shadow:0 0 8px #ff8bc7;transition:width .08s linear}
+@keyframes petSpin{to{transform:rotate(360deg)}}
+@keyframes petFade{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+#hero.pettable{cursor:grab}#hero.pettable:active{cursor:grabbing;transform:none}
+@keyframes petHeart{0%,100%{transform:translateY(3px) scale(.92);opacity:.65}50%{transform:translateY(-7px) scale(1.12);opacity:1}}
+.drag-ghost{position:fixed;z-index:50;width:76px;height:76px;padding:5px;display:flex;border-radius:18px;pointer-events:none;background:rgba(255,176,214,.92);border:2px solid #fff;box-shadow:0 10px 28px #13091e90;transform:translate(-50%,-50%) rotate(-6deg)}
+#hero.drop-ready{filter:drop-shadow(0 0 24px rgba(255,153,211,.95)) brightness(1.08)}
+@media(max-width:850px){.flirt-panel{right:78px;width:72px;padding:9px 6px;gap:5px}.flirt-head{font-size:8px}.flirt-value{font-size:16px}.flirt-meter{height:145px;width:16px}.flirt-caption{font-size:8px;min-height:34px}}
+@media(max-width:650px){.bottom-ui{width:calc(100% - 16px);bottom:clamp(74px,12vh,104px);grid-template-columns:minmax(0,1fr) 76px;gap:6px}.dialogue{min-height:170px;padding:14px 16px 18px;border-radius:22px}.name{font-size:11px;margin-bottom:4px}.line{font-size:15px;min-height:3em;padding-right:12px}.next{right:12px;bottom:8px;font-size:10px}.compliment-options{gap:7px;margin-top:9px}.compliment-choice{min-height:52px;font-size:13px;padding:8px 10px;border-radius:13px}.inventory-panel{padding:7px 3px;border-radius:15px;gap:6px}.inventory-title{font-size:8px}.inventory-slot{width:66px;height:72px;border-radius:14px;padding:4px 3px 3px!important}.inventory-slot-name{font-size:8px}.item-file{font-size:8px}.drag-ghost{width:60px;height:60px}.inventory-hint{font-size:8px}.task-panel{display:none!important;width:calc(100% - 20px);bottom:230px;padding:9px 11px;border-radius:14px}.task-title{font-size:13px}.task-desc{font-size:10px}.task-reward{font-size:10px;padding:5px 7px}.task-bottom{gap:6px;margin-top:6px}.task-progress-text{font-size:9px;min-width:30px} .flirt-panel{top:64px;right:74px;width:62px;padding:7px 4px;gap:4px}.flirt-head{font-size:7px;letter-spacing:0}.flirt-value{font-size:14px}.flirt-meter{height:116px;width:13px;margin:2px auto}.flirt-caption{font-size:7px;min-height:30px}.pet-guide{width:170px}.pet-guide-title{font-size:18px}.pet-guide-ring{width:76px;height:76px}.charwrap{inset:10% 10% 18%}#hero{max-width:78vw;max-height:62vh}}
+
+.shade{position:fixed;inset:0;background:#100b1dcc;backdrop-filter:blur(8px);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.shade.open{display:flex}.modal{width:min(600px,100%);max-height:80vh;overflow:auto;background:linear-gradient(145deg,#332744f5,#51406df5);border:1px solid #ffffff55;border-radius:24px;padding:22px;position:relative;box-shadow:0 25px 80px #0009}.modal h2{margin:0 40px 15px 0}.action:disabled{opacity:.45;cursor:not-allowed}.close{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:12px;background:#ffffff20;color:white;font-size:22px;border:1px solid #ffffff35;cursor:pointer}.item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid #ffffff20}.item p,.muted{margin:4px 0 0;color:#e2d9ef;font-size:13px;line-height:1.5}.shop-tabs{display:flex;gap:8px;margin:0 0 10px}.shop-tab{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:11px;padding:9px 14px;font-weight:850;cursor:pointer}.shop-tab.active{background:linear-gradient(120deg,#ed83b7,#9b80e7);border-color:#ffffff80}.action{background:linear-gradient(120deg,#f08ab8,#8c7ae0);border:0;border-radius:12px;color:white;font-weight:850;padding:10px 14px;cursor:pointer;white-space:nowrap}.progress{height:9px;background:#ffffff24;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#ff9bc7,#a99cff)}
+@media(max-width:650px){.navbtn{width:66px;height:66px;border-radius:17px}.navitem small{font-size:8px;padding:3px 6px}.navbtn span{display:none}.navbtn small{display:none}.left{left:7px}.right{right:7px}.topbar{top:8px;gap:5px}.stat{font-size:12px;padding:7px 10px}}
+
+.modal.shop-modal{width:min(1080px,calc(100vw - 72px));height:min(690px,calc(100vh - 48px));max-height:none;overflow:visible;padding:0;border-radius:28px;display:flex;background:linear-gradient(145deg,rgba(39,25,57,.98),rgba(68,44,87,.98));}
+.modal.shop-modal #modalContent{width:100%;height:100%;min-height:0}
+.modal.shop-modal .close{z-index:20;right:13px;top:13px;background:rgba(255,255,255,.16);box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.shop-layout{display:flex;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:inherit}
+.shop-sidebar{position:relative;z-index:2;flex:0 0 205px;display:flex;flex-direction:column;gap:11px;padding:25px 0 22px 18px;background:linear-gradient(180deg,rgba(38,22,56,.98),rgba(52,32,70,.98));border-right:1px solid rgba(255,255,255,.12)}
+.shop-brand{display:flex;align-items:center;gap:10px;padding:2px 13px 18px 2px;margin:0 0 6px;border-bottom:1px solid rgba(255,255,255,.13)}
+.shop-brand>span{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#ff8fc4,#a68aef);font-weight:1000;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.shop-brand b{display:block;font-size:13px;letter-spacing:.13em}.shop-brand small{display:block;color:#dbc8e5;font-size:10px;margin-top:2px}
+.shop-tab{position:relative;z-index:3;width:calc(100% + 17px);min-height:66px;margin-right:-17px;display:flex;align-items:center;gap:12px;padding:0 18px;border:1px solid rgba(255,255,255,.16);border-right:0;border-radius:16px 0 0 16px;background:rgba(255,255,255,.055);color:#f7eefa;font:800 14px system-ui;text-align:left;cursor:pointer;transition:transform .22s,background .22s,box-shadow .22s}
+.shop-tab>span{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.12);font-size:18px}.shop-tab>i{font-style:normal;margin-left:auto;font-size:24px;opacity:.45}.shop-tab:hover{transform:translateX(4px);background:rgba(255,255,255,.12)}.shop-tab.active{transform:translateX(8px);background:linear-gradient(100deg,#ee83b7,#a17fe0);border-color:rgba(255,255,255,.65);box-shadow:0 8px 22px rgba(10,5,24,.28);color:#fff}.shop-tab.active>span{background:rgba(255,255,255,.2)}.shop-tab.active>i{opacity:1}
+.shop-side-space{flex:1;min-height:80px;margin:18px 18px 0 2px;border:1px dashed rgba(255,255,255,.15);border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:rgba(240,222,248,.42);text-align:center}.shop-side-space span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);font-size:20px}.shop-side-space small{max-width:105px;font-size:9px;line-height:1.35}
+.shop-main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:31px 34px 30px;background:linear-gradient(140deg,rgba(87,55,103,.6),rgba(44,29,63,.44))}
+.shop-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 46px 23px 0;border-bottom:1px solid rgba(255,255,255,.15)}.shop-kicker{font-size:9px;letter-spacing:.2em;color:#ffc6e4;font-weight:950}.shop-header h2{margin:5px 0 2px;font-size:27px}.shop-header p{margin:0;color:#dfd0e9;font-size:12px}.shop-wallet{flex:0 0 auto;border:1px solid rgba(255,230,167,.35);background:rgba(255,220,135,.12);border-radius:14px;padding:10px 14px;color:#ffe6a3;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:20px;padding-top:24px;align-content:start}
+.shop-product{aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;padding:15px;border-radius:21px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.045));box-shadow:0 12px 25px rgba(9,4,22,.2),inset 0 1px 0 rgba(255,255,255,.11);overflow:hidden}
+.product-art{height:86px;flex:0 0 86px;position:relative;display:grid;place-items:center;margin-bottom:10px;border-radius:15px;background:radial-gradient(circle at 50% 40%,rgba(255,205,233,.24),rgba(255,255,255,.035) 70%);border:1px solid rgba(255,255,255,.11)}.product-art>span{font-size:48px;filter:drop-shadow(0 5px 8px rgba(13,5,25,.25))}.product-art>i{position:absolute;right:26%;top:13%;font-style:normal;font-size:19px;color:#ffe5f4;text-shadow:0 0 12px #ff80bc;animation:petHeart 1.8s ease-in-out infinite}.cocoa-art{background:radial-gradient(circle at 50% 40%,rgba(255,187,218,.26),rgba(255,255,255,.035) 70%)}.upgrade-art{background:radial-gradient(circle at 50% 40%,rgba(255,120,186,.25),rgba(255,255,255,.035) 70%)}.tips-art{background:radial-gradient(circle at 50% 40%,rgba(255,220,128,.22),rgba(255,255,255,.035) 70%)}
+.product-copy{min-height:0;flex:1}.product-copy h3{font-size:15px;line-height:1.2;margin:0 0 6px}.product-copy p{font-size:10px;line-height:1.4;color:#dfd1e8;margin:0}.product-buy{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}.product-buy>b{font-size:12px;color:#ffe7a7;white-space:nowrap}.product-buy .action{padding:9px 13px;font-size:11px}.product-buy .action:disabled{opacity:.4}
+.shop-product-empty{border-style:dashed;background:rgba(255,255,255,.025);opacity:.75}.shop-product-empty .product-art{background:rgba(255,255,255,.025)}.shop-product-empty .product-art>span{color:rgba(255,255,255,.5)}
+@media(max-width:760px){.modal.shop-modal{width:calc(100vw - 16px);height:calc(100vh - 16px);border-radius:20px}.shop-sidebar{flex-basis:118px;padding:17px 0 12px 9px;gap:8px}.shop-brand{padding-bottom:12px;gap:7px}.shop-brand>span{width:32px;height:32px;font-size:12px}.shop-brand b{font-size:10px}.shop-brand small{font-size:8px}.shop-tab{min-height:56px;padding:0 9px;gap:6px;font-size:11px;width:calc(100% + 10px);margin-right:-10px}.shop-tab>span{width:25px;height:25px;font-size:15px}.shop-tab>i{font-size:18px}.shop-side-space{margin:12px 10px 0 0}.shop-side-space small{font-size:8px}.shop-main{padding:22px 15px 20px}.shop-header{padding-right:38px;padding-bottom:14px}.shop-header h2{font-size:19px}.shop-header p{font-size:10px}.shop-wallet{padding:7px 9px;font-size:12px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:15px}.shop-product{padding:9px;border-radius:14px}.product-art{height:64px;flex-basis:64px;margin-bottom:7px}.product-art>span{font-size:36px}.product-copy h3{font-size:11px}.product-copy p{font-size:8px}.product-buy{margin-top:7px}.product-buy>b{font-size:9px}.product-buy .action{font-size:9px;padding:7px 8px}}
+@media(max-width:420px){.shop-grid{grid-template-columns:minmax(0,1fr)}.shop-product{aspect-ratio:1/1}.shop-sidebar{flex-basis:104px}.shop-brand{padding-left:0}.shop-brand>span{width:28px;height:28px}.shop-brand b{font-size:9px}.shop-tab{font-size:10px;padding:0 7px}.shop-main{padding-left:11px;padding-right:11px}.shop-wallet{font-size:10px}.product-copy p{font-size:7px}.product-buy .action{padding:6px 6px}}
+
+
+.ico{--s:22px;display:inline-grid;place-items:center;vertical-align:middle;height:var(--s);min-width:var(--s);padding:0 5px;margin:0 2px;border-radius:7px;border:1px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.08);font-style:normal;position:relative}
+.ico.lg{--s:30px}
+.ico img{display:none;height:100%;width:auto;max-width:calc(var(--s) * 2.2);object-fit:contain}
+.ico b{font:800 8px/1 ui-monospace,Menlo,Consolas,monospace;color:#ffe9f6;white-space:nowrap;letter-spacing:0}
+.ico.has-img{padding:0;border:0;background:none}.ico.has-img img{display:block}.ico.has-img b{display:none}
+.btn-file{position:relative;font:800 10px/1.2 ui-monospace,Menlo,Consolas,monospace;font-style:normal;text-align:center;padding:4px;word-break:break-all;color:#fff;text-shadow:0 1px 4px #24132f;pointer-events:none}.navbtn.has-img .btn-file{display:none}
+.ph-file{display:block;margin-top:8px;font:800 15px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
+@media(max-width:650px){.btn-file{font-size:8px}}
+@media(max-width:760px){.shop-tab .ico b{font-size:6.5px}.shop-tab>i{display:none}}
+
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 28%,#5e3b92 0,#2b1a49 55%,#150d28 100%);overflow:hidden;transition:opacity .8s ease,visibility .8s}
+#splash.ready{cursor:pointer}#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+.splash-orbs i{position:absolute;border-radius:50%;filter:blur(42px);opacity:.5;animation:orbFloat 9s ease-in-out infinite alternate}
+.splash-orbs i:nth-child(1){width:42vmax;height:42vmax;left:-10vmax;top:-12vmax;background:#ff5fb0}
+.splash-orbs i:nth-child(2){width:38vmax;height:38vmax;right:-8vmax;bottom:-12vmax;background:#7f6af0;animation-delay:-3s}
+.splash-orbs i:nth-child(3){width:24vmax;height:24vmax;left:52%;top:18%;background:#ffc27a;opacity:.22;animation-delay:-6s}
+@keyframes orbFloat{to{transform:translate(6vmax,5vmax) scale(1.15)}}
+.splash-particles i{position:absolute;bottom:-24px;border-radius:3px;background:rgba(255,205,232,.7);box-shadow:0 0 10px rgba(255,150,210,.6);animation:particleRise linear infinite}
+@keyframes particleRise{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-112vh) rotate(200deg);opacity:0}}
+.splash-center{position:relative;z-index:2;width:min(760px,100%);padding:20px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.splash-cubes{display:flex;gap:9px;height:44px;align-items:flex-end}
+.splash-cubes i{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#ffb0da,#a98cf0);box-shadow:0 5px 12px rgba(10,4,25,.45),inset 0 1px 0 rgba(255,255,255,.7);animation:cubeJump 1.1s ease-in-out infinite}
+.splash-cubes i:nth-child(2){animation-delay:.12s}.splash-cubes i:nth-child(3){animation-delay:.24s}.splash-cubes i:nth-child(4){animation-delay:.36s}.splash-cubes i:nth-child(5){animation-delay:.48s}
+@keyframes cubeJump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-24px) rotate(90deg)}70%{transform:translateY(0) rotate(90deg)}}
+.splash-title{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .28em;font-family:'Lobster','Marck Script','Pacifico','Segoe Script','Comic Sans MS',cursive;font-weight:400;font-size:clamp(40px,8.5vw,92px);line-height:1.1;filter:drop-shadow(0 6px 0 rgba(90,30,105,.6)) drop-shadow(0 0 26px rgba(255,120,190,.55))}
+.splash-title .w{display:inline-flex}
+.splash-title .w>span{display:inline-block;background:linear-gradient(180deg,#fff 0,#ffd6ee 45%,#ff8cc8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:letterIn .55s cubic-bezier(.2,1.5,.4,1) both,letterBob 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * .025s),calc(.6s + var(--i) * .06s)}
+@keyframes letterIn{from{transform:translateY(40px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes letterBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.splash-sub{font-size:clamp(12px,1.8vw,16px);letter-spacing:.32em;color:#ffd8eb;font-weight:800;margin-top:-10px;opacity:.9}
+.splash-bar{width:min(420px,80vw);height:14px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.splash-bar i{display:block;width:0;height:100%;border-radius:20px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 20px),linear-gradient(90deg,#ff72b5,#ffb2d7 60%,#fff0a8);background-size:28px 28px,100% 100%;animation:barStripes .8s linear infinite;box-shadow:0 0 16px rgba(255,139,195,.7)}
+@keyframes barStripes{to{background-position:28px 0,0 0}}
+.splash-status{font-weight:900;letter-spacing:.12em;color:#fff;font-size:14px;text-shadow:0 2px 8px #1a0d2c;min-height:20px}
+#splash.ready .splash-status{font-size:18px;animation:startPulse 1.2s ease-in-out infinite}
+@keyframes startPulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+.splash-missing{max-width:600px;font:600 11px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#ffd8eb;opacity:.7}
+
+/* --- ожившая Женя: дыхание, реакция на поглаживание, появление --- */
+#hero{transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+#hero.hop{animation:heroHop .42s ease-out}
+#hero.loved{animation:heroLoved .9s ease-in-out infinite}
+#hero.morph{animation:heroMorph .85s cubic-bezier(.3,.7,.3,1)}
+@keyframes heroMorph{0%{transform:scale(1,1);filter:brightness(2.2) drop-shadow(0 15px 18px #10091d80)}18%{transform:scale(.78,1.2);filter:brightness(1.9) drop-shadow(0 15px 18px #10091d80)}40%{transform:scale(1.2,.86);filter:brightness(1.4) drop-shadow(0 15px 18px #10091d80)}62%{transform:scale(.94,1.06);filter:brightness(1.1) drop-shadow(0 15px 18px #10091d80)}82%{transform:scale(1.03,.98)}100%{transform:scale(1,1);filter:brightness(1) drop-shadow(0 15px 18px #10091d80)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.014)}}
+@keyframes heroLoved{0%,100%{transform:rotate(-1.2deg) scale(1.01)}50%{transform:rotate(1.2deg) scale(1.028)}}
+body.pre #charwrap{opacity:0}
+#charwrap:before{content:"";position:absolute;left:50%;top:55%;width:75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,175,224,.8),rgba(255,175,224,0) 66%);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2)}
+#charwrap.entering{animation:charEnter 1.4s cubic-bezier(.2,1.15,.3,1) both}
+#charwrap.entering:before{animation:auraBurst 1.9s ease-out}
+@keyframes charEnter{0%{opacity:0;transform:translateY(80px) scale(.86);filter:blur(10px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes auraBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+.loved-tag{position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:3;font:800 14px ui-monospace,Menlo,Consolas,monospace;padding:6px 12px;border-radius:10px;border:1px dashed #fff;background:rgba(40,14,60,.65);pointer-events:none}
+.inventory-panel{min-height:0;align-self:end}
+/* --- интро: интерфейс проявляется после первых реплик --- */
+.topbar,.side,.flirt-panel,.inventory-panel{transition:opacity .9s ease,filter .9s ease}
+body.intro .topbar,body.intro .side,body.intro .flirt-panel,body.intro .inventory-panel{opacity:0;filter:blur(6px);pointer-events:none}
+/* --- поглаживание: монетки и сердечки --- */
+.float.small{font-size:clamp(22px,2.6vw,30px);margin-left:-14px;animation:coinRiseSmall .95s ease-out forwards}
+@keyframes coinRiseSmall{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.1);opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}
+.heart-fx{position:fixed;z-index:13;pointer-events:none;font-size:var(--hs,22px);color:#ff8fc8;text-shadow:0 0 12px rgba(255,120,190,.85);animation:heartRise 1.2s ease-out forwards}
+@keyframes heartRise{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0),-95px) scale(1.15);opacity:0}}
+/* --- уведомления --- */
+#toasts{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:10px 22px 10px 12px;border-radius:18px;background:linear-gradient(115deg,rgba(255,86,166,.88),rgba(142,108,220,.88));border:1px solid rgba(255,235,247,.8);box-shadow:0 12px 30px rgba(10,4,25,.5);backdrop-filter:blur(10px);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1) both,toastOut .5s ease-in 3.2s forwards}
+.toast div b{display:block;font-size:15px;letter-spacing:.02em}.toast div small{display:block;font-size:12px;opacity:.95;margin-top:2px}
+@keyframes toastIn{from{opacity:0;transform:translateY(-30px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-20px)}}
+
+/* --- кинематографичная сцена после первого поглаживания --- */
+#blackout{position:fixed;inset:0;z-index:200;background:#000;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#blackout.block{pointer-events:auto}
+#blackout.on{opacity:1}
+#blackout.out{transition-duration:.7s}
+body.scene .topbar,body.scene .side,body.scene .flirt-panel,body.scene .inventory-panel,body.scene #petGuide,body.scene #toasts,body.scene .name,body.scene .next{opacity:0!important;pointer-events:none!important;transition:opacity .45s ease!important}
+body.scene #lovedTag{visibility:hidden!important}
+body.noanim .topbar,body.noanim .side,body.noanim .flirt-panel,body.noanim .inventory-panel,body.noanim #petGuide,body.noanim .name,body.noanim .next{transition:none!important}
+body.scene #dialogueBox{animation:dialogShake .14s linear infinite!important}
+@keyframes dialogShake{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-2px,1px) rotate(-.15deg)}40%{transform:translate(2px,-1px) rotate(.15deg)}60%{transform:translate(-1px,-2px) rotate(-.1deg)}80%{transform:translate(1px,2px) rotate(.12deg)}100%{transform:translate(0,0) rotate(0)}}
+
+/* ---------- заставка: кнопка «Начать игру», мерцание ---------- */
+#splash.ready{cursor:default}
+.splash-start{margin-top:6px;padding:20px 64px;border-radius:70px;border:2px solid #fff;color:#fff;font:950 clamp(22px,3.4vw,34px)/1 system-ui,sans-serif;letter-spacing:.12em;text-shadow:0 2px 10px rgba(90,20,90,.6);background:linear-gradient(135deg,#ff6eb4,#a98cf0);box-shadow:0 14px 40px rgba(255,90,170,.5),inset 0 2px 0 rgba(255,255,255,.55);cursor:pointer;animation:startPop .5s cubic-bezier(.2,1.5,.4,1) both,startGlow 1.6s ease-in-out .5s infinite}
+.splash-start[hidden]{display:none}
+.splash-start:hover{transform:scale(1.05)}.splash-start:active{transform:scale(.97)}
+@keyframes startPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes startGlow{50%{box-shadow:0 14px 56px rgba(255,120,190,.85),inset 0 2px 0 rgba(255,255,255,.55)}}
+.splash-center.flicker{animation:splashFlicker .7s steps(1) 1}
+@keyframes splashFlicker{0%{opacity:1;filter:brightness(1)}10%{opacity:.35;filter:brightness(2)}20%{opacity:1;filter:brightness(1.4)}35%{opacity:.55}45%{opacity:1;filter:brightness(1.6)}60%{opacity:.8}100%{opacity:1;filter:brightness(1)}}
+/* ---------- наряды ---------- */
+.look-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:6px 4px}
+.look-card{position:relative;aspect-ratio:1;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font:inherit;text-align:center;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s}
+.look-card:not(.empty):hover{transform:translateY(-3px);background:rgba(255,160,215,.16);border-color:#fff}
+.look-card.selected{border-color:#ffd6ee;box-shadow:0 0 0 2px rgba(255,150,210,.55),0 12px 28px rgba(255,100,180,.3);background:rgba(255,150,210,.18)}
+.look-card.empty{cursor:default;border-style:dashed;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
+.look-thumbs{display:flex;gap:6px;flex:1;min-height:0;width:100%}
+.look-thumbs .item-art{height:100%;width:auto;flex:1;min-width:0;border-radius:10px}
+.look-thumbs .item-file{font-size:8px}
+.look-name{font-size:clamp(11px,1.25vw,15px);line-height:1.2;text-shadow:0 1px 4px rgba(40,10,60,.5)}
+.look-check{display:none;position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;place-items:center;background:#ff6eac;border:2px solid #fff;font-size:15px;font-weight:950;box-shadow:0 4px 10px rgba(255,80,160,.5)}
+.look-card.selected .look-check{display:grid}
+@media(max-width:760px){.look-grid{gap:8px}.look-card{padding:7px;border-radius:14px;gap:5px}.look-name{font-size:9px}.look-check{width:20px;height:20px;font-size:12px}}
+/* ---------- окно «Открыт новый наряд» ---------- */
+#outfitReward{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center}
+#outfitReward[hidden]{display:none}
+.or-dim{position:absolute;inset:0;background:rgba(10,5,24,.8);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .35s ease}
+#outfitReward.show .or-dim{opacity:1}
+#outfitReward.flying .or-dim{opacity:0;transition-duration:.25s}
+.or-card{position:relative;width:min(380px,86vw);padding:22px 22px 24px;border-radius:30px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(150deg,rgba(255,110,180,.55),rgba(142,108,220,.55));border:1.5px solid rgba(255,235,247,.85);box-shadow:0 24px 70px rgba(10,4,25,.6),0 0 60px rgba(255,120,190,.45),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#outfitReward.show .or-card{animation:orPop .6s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes orPop{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
+.or-art{width:100%;height:min(44vh,320px);display:flex;border-radius:20px;overflow:hidden}
+.or-art .item-art{height:100%;border-radius:20px}
+.or-kicker{font-size:clamp(18px,2.6vw,24px);font-weight:1000;letter-spacing:.06em;color:#fff;text-shadow:0 2px 12px rgba(150,30,110,.7)}
+.or-name{font-size:clamp(15px,2vw,19px);font-weight:800;color:#ffe3f2;text-shadow:0 2px 8px rgba(60,15,60,.6)}
+.or-btn{margin-top:4px;padding:14px 46px;border-radius:40px;border:2px solid #fff;color:#fff;font:950 20px system-ui,sans-serif;letter-spacing:.08em;background:linear-gradient(135deg,#ff6eb4,#a98cf0);box-shadow:0 10px 26px rgba(255,90,170,.5);cursor:pointer}
+.or-btn:hover{transform:scale(1.05)}.or-btn:active{transform:scale(.97)}
+.navbtn.pulse{animation:navPulse .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes navPulse{0%{transform:scale(1)}40%{transform:scale(1.28);filter:brightness(1.4)}100%{transform:scale(1)}}
+#toasts{z-index:160}
+</style></head><body class="pre pre-ui"><div id="game">
+<div class="topbar"><div class="stat"><i data-ico="coin.png"></i> <b id="coins">0</b></div><div class="stat"><i data-ico="star.png"></i> Ур. <b id="level">1</b></div><div class="stat"><i data-ico="heart.png"></i> +<b id="power">1</b> / 0,3 с</div><div class="stat" id="streakStat" title="Дней подряд"><i data-ico="streak.png"></i> <b id="streak">1</b> дн.</div></div>
+<div class="side left">
+<div class="navitem"><button class="navbtn" aria-label="Улучшения" style="background-image:url('btn_shop.png')" onclick="openModal('shop','upgrades')"></button><small>УЛУЧШЕНИЯ</small></div>
+<div class="navitem"><button class="navbtn" id="wardrobeBtn" aria-label="Наряды" style="background-image:url('btn_wardrobe.png')" onclick="openModal('wardrobe')"></button><small>НАРЯДЫ</small></div></div>
+<div class="side right">
+<div class="navitem"><button class="navbtn" aria-label="Профиль" style="background-image:url('btn_profile.png')" onclick="openModal('profile')"></button><small>ПРОФИЛЬ</small></div>
+<div class="navitem"><button class="navbtn" aria-label="Настройки" style="background-image:url('btn_settings.png')" onclick="openModal('settings')"></button><small>НАСТРОЙКИ</small></div></div>
+<div class="flirt-panel"><div class="flirt-head"><span><i data-ico="heart.png"></i> СИМПАТИЯ</span><span class="flirt-value" id="flirtValue">0%</span></div><div class="flirt-meter"><i id="flirtFill"></i></div><div class="flirt-caption" id="flirtCaption">Женя пока привыкает к тебе</div></div>
+<div class="charwrap" id="charwrap"><div class="placeholder" id="placeholder">Здесь появится Женя<span class="ph-file">zhenya_idle.png</span></div><img id="hero" src="zhenya_idle.png" alt="Женя" draggable="false" hidden><div class="loved-tag" id="lovedTag" hidden>loved.png</div><div class="loved-tag" id="flirtTag" style="top:11%" hidden>zhenya_flirt.png</div></div>
+<div id="toasts"></div>
+<div class="pet-guide" id="petGuide" hidden><strong class="pet-guide-title">ПОГЛАДЬ ЕЁ!</strong><div class="pet-guide-ring" aria-hidden="true"><i></i></div></div>
+<div class="task-panel" id="taskPanel">
+<div class="task-head"><div><div class="task-kicker">МИНИ-ЗАДАНИЕ</div><div class="task-title" id="taskTitle">Погладь Женю!</div></div><div class="task-reward" id="taskReward">+35 🪙</div></div>
+<div class="task-desc" id="taskDesc">Нажми на Женю пять раз — ей будет приятно!</div>
+<div class="task-bottom"><div class="task-progress"><i id="taskProgressFill"></i></div><span class="task-progress-text" id="taskProgressText">0/5</span></div>
+</div>
+<div class="bottom-ui"><div class="dialogue" id="dialogueBox"><div class="name" id="speaker">Женя</div><div class="line" id="line"></div><div class="compliment-options" id="complimentOptions" hidden>
+<button class="compliment-choice" onclick="chooseCompliment(0)">У тебя сегодня чудесная улыбка</button>
+<button class="compliment-choice" onclick="chooseCompliment(1)">С тобой даже обычный день особенный</button>
+<button class="compliment-choice" onclick="chooseCompliment(2)">Ты невероятно талантливая</button>
+<button class="compliment-choice" onclick="chooseCompliment(3)">Мне нравится проводить с тобой время</button>
+</div><div class="next" id="nextHint">✦ ✦ ✦</div></div>
+<div class="inventory-panel"><div class="inventory-title">РЮКЗАК</div><div id="inventorySlots" class="inventory-slots"><div class="inventory-slot"><span>ПУСТО</span></div></div><div class="inventory-hint" id="inventoryHint">Пока пусто</div></div></div></div>
+<div id="splash"><div class="splash-orbs"><i></i><i></i><i></i></div><div class="splash-particles" id="splashParticles"></div>
+<div class="splash-center"><div class="splash-cubes"><i></i><i></i><i></i><i></i><i></i></div>
+<h1 class="splash-title" id="splashTitle" aria-label="Женя МОД: переодевание"></h1><div class="splash-sub">ИНТЕРАКТИВНАЯ ИСТОРИЯ</div>
+<div class="splash-bar"><i id="splashFill"></i></div><div class="splash-status" id="splashStatus">ЗАГРУЗКА… 0%</div><button class="splash-start" id="splashStart" hidden>НАЧАТЬ ИГРУ</button></div></div>
+<div class="shade" id="shade" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalWindow"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<div id="outfitReward" hidden><div class="or-dim"></div><div class="or-card" id="orCard"><div class="or-art" id="orArt"></div><div class="or-kicker">ОТКРЫТ НОВЫЙ НАРЯД!</div><div class="or-name">Непредвиденные обстоятельства</div><button class="or-btn" id="orBtn">Забрать</button></div></div>
+<div id="blackout"></div>
+<script>
+const $ = id => document.getElementById(id);
+let coins = 0, power = 1, level = 1, levelReached = 1, upgrade = 0, look = "default", flirtClaimed = false, rewardOpen = false;
+let taskStage = 0, task = null, typeTimer = null, tipReadyAt = 0;
+let currentModal = "", shopCategoryCurrent = "food", taskAdvanceTimer = null, petGesture = null, dragState = null;
+let flirt = 0, tierReached = 0, tutorialDone = false, completedTasks = 0, petCount = 0, giftCount = 0;
+let streak = 1, lastDay = "", seen = false, ach = [];
+let gameStarted = false, moodIndex = 0, petting = false, loaded = false;
+let flirtScene = false, flirtOk = false, sceneLock = false;   // flirtScene — сцена уже была (сохраняется)
+let lineQueue = null, lineDone = null, currentLineText = "";
+const inventory = {cocoa:0};
+// Наряды: спрайты по порядку [idle, smile, shy] и спрайт поглаживания loved
+const LOOKS = {
+  default: {name:"Обычная Женя", sprites:["zhenya_idle.png","zhenya_smile.png","zhenya_shy.png"], loved:"loved.png"},
+  flirt:   {name:"Непредвиденные обстоятельства", sprites:["zhenya_flirt2.png","zhenya_flirt3.png","zhenya_flirt.png"], loved:"zhenya_flirtloved.png"}
+};
+const FLIRT_SPRITE = "zhenya_flirt.png";   // FLIRT_SPRITE — новый кокетливый образ из сцены
+// Звуки: zhline.mp3 — на каждую реплику, ggh.mp3 — один раз за каждое зажатие при поглаживании, change.mp3 — смена образа в сцене, ff.mp3 пока нигде не используется.
+const clickSound = new Audio("ff.mp3"), lineSound = new Audio("zhline.mp3"), petSound = new Audio("ggh.mp3"), rustleSound = new Audio("rustle.mp3"), changeSound = new Audio("change.mp3");   // rustle.mp3 — шуршание одежды в сцене
+rustleSound.preload = "auto"; changeSound.preload = "auto";
+petSound.loop = false; petSound.volume = .7;
+// Музыка и звуки интерфейса: fon.mp3 — заставка, popp.mp3 — игра (зациклена), start.mp3 — кнопка «Начать игру», choice.mp3 — при наведении
+const startSound = new Audio("start.mp3"), choiceSound = new Audio("choice.mp3"), bgmMenu = new Audio("fon.mp3"), bgmGame = new Audio("popp.mp3");
+bgmMenu.loop = true; bgmGame.loop = true; const MUSIC_VOL = .5;
+function fadeAudio(a, to, ms, done) {
+  clearInterval(a._fade); const from = a.volume, steps = Math.max(1, Math.round(ms / 50)); let i = 0;
+  a._fade = setInterval(() => { i++; a.volume = Math.max(0, Math.min(1, from + (to - from) * i / steps)); if (i >= steps) { clearInterval(a._fade); if (done) done(); } }, 50);
+}
+function musicOn(a) { a._want = true; a.volume = 0; try { a.currentTime = 0; } catch (e) {} a.play().catch(() => {}); fadeAudio(a, MUSIC_VOL, 1200); }
+function musicOff(a, ms) { a._want = false; fadeAudio(a, 0, ms, () => { if (!a._want) a.pause(); }); }
+document.addEventListener("pointerover", e => {            // звук именно при наведении, не при нажатии
+  if (e.pointerType === "touch" || sceneLock) return;
+  const el = e.target.closest && e.target.closest(".compliment-choice,.navbtn,.shop-tab,.action,.look-card:not(.empty),.or-btn,.close");
+  if (!el || el.disabled || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  try { choiceSound.currentTime = 0; } catch (err) {}
+  choiceSound.play().catch(() => {});
+});   // звук поглаживания играет один раз за зажатие
+const spriteLoaded = {};
+LOOKS.default.sprites.concat(LOOKS.flirt.sprites, [LOOKS.default.loved, LOOKS.flirt.loved]).forEach(f => { const im = new Image(); im.onload = () => { spriteLoaded[f] = true; }; im.src = f; });
+{ const probe = new Image(); probe.onload = () => { flirtOk = true; if (gameStarted) setMood(moodIndex); }; probe.src = FLIRT_SPRITE; }
+
+const PET_TASK = {id:"pet", title:"Погладь Женю!", desc:"Зажми кнопку мыши на Жене и води курсором по кругу около двух секунд.", target:1, reward:35};
+const taskSequence = [
+  {id:"compliment", title:"Скажи Жене комплимент", desc:"Выбери один из четырёх вариантов. Удачный комплимент повышает симпатию.", target:1, reward:40},
+  {id:"cocoa", title:"Угости Женю какао", desc:"Открой «Улучшения» → вкладка «Еда», купи какао за 15 монет, затем перетащи его из рюкзака на Женю.", target:1, reward:45},
+  {id:"earn", title:"Помоги кафе заработать", desc:"Заработай 60 монет: гладь Женю или собери чаевые в «Улучшениях».", target:60, reward:75}
+];
+// Картинки предметов: пока файла нет — показывается его имя. Положи PNG рядом с index.html.
+const ITEMS = {cocoa:{name:"Какао", file:"kakao.png"}, upgrade:{name:"Касания", file:"upgrade.png"}, tips:{name:"Чаевые", file:"tips.png"}};
+function fileArt(file) {
+  return `<div class="item-art"><img src="${file}" alt="" draggable="false" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"><span class="item-file">${file}</span></div>`;
+}
+function itemArt(key) { return fileArt(ITEMS[key].file); }
+const flirtLabels = ["Женя пока привыкает к тебе","Ей приятно твоё внимание","Женя всё чаще улыбается тебе","Она явно рада твоему обществу","Женя очень тобой увлечена"];
+const tierNames = ["Знакомство","Дружба","Доверие","Симпатия","Влюблённость"];
+const INTRO_LINES = [
+  {text:"О… ты пришёл! Привет, я Женя.", mood:1},
+  {text:"Давай начнём с малого: я очень люблю, когда меня гладят. Попробуешь?", mood:2}
+];
+const ACHS = [
+  {id:"pet50",   title:"Нежные руки",         text:"50 раз погладил Женю",      bonus:20, test:() => petCount >= 50},
+  {id:"pet300",  title:"Мастер поглаживаний", text:"300 поглаживаний",          bonus:60, test:() => petCount >= 300},
+  {id:"cocoa",   title:"Угощение",            text:"Угостил Женю какао",        bonus:15, test:() => giftCount >= 1},
+  {id:"coins300",title:"Первые накопления",   text:"300 монет в копилке",       bonus:40, test:() => coins >= 300},
+  {id:"streak3", title:"Постоянство",         text:"3 дня подряд у Жени",       bonus:50, test:() => streak >= 3},
+  {id:"trust",   title:"Доверие",             text:"Симпатия достигла 50%",     bonus:50, test:() => flirt >= 50}
+];
+
+// ---------- Сохранение ----------
+const SAVE_KEY = "zhenya_kliker_mod_save_v1";
+let saveTimer = null;
+function dayKey(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function doSave() {
+  if (!loaded) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({seen, coins, power, upgrade, look, flirtClaimed, flirt, tierReached, tutorialDone, completedTasks, petCount, giftCount, streak, lastDay, ach, taskStage, levelReached, flirtScene, cocoa:inventory.cocoa})); } catch (e) {}
+}
+function saveGame(now) { if (now) { doSave(); return; } if (saveTimer) return; saveTimer = setTimeout(() => { saveTimer = null; doSave(); }, 400); }
+function loadGame() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (d) {
+      seen = !!d.seen; coins = d.coins | 0; power = d.power || 1; upgrade = d.upgrade | 0;
+      flirtClaimed = !!d.flirtClaimed; look = (d.look === "flirt" && flirtClaimed) ? "flirt" : "default"; flirt = d.flirt | 0; tierReached = d.tierReached | 0; tutorialDone = !!d.tutorialDone; completedTasks = d.completedTasks | 0;
+      petCount = d.petCount | 0; giftCount = d.giftCount | 0; streak = d.streak || 1; lastDay = d.lastDay || ""; ach = Array.isArray(d.ach) ? d.ach : [];
+      taskStage = d.taskStage | 0; flirtScene = !!d.flirtScene; inventory.cocoa = d.cocoa | 0; levelReached = d.levelReached || 1;
+      level = 1 + Math.floor(coins / 100); levelReached = Math.max(levelReached, level);
+      $("hero").src = LOOKS[look].sprites[0];
+    }
+  } catch (e) {}
+  loaded = true;
+}
+window.addEventListener("pagehide", () => doSave());
+document.addEventListener("visibilitychange", () => { if (document.hidden) { endPet(); petSound.pause(); doSave(); [bgmMenu, bgmGame].forEach(a => a.pause()); }
+  else { [bgmMenu, bgmGame].forEach(a => { if (a._want) a.play().catch(() => {}); }); } });
+
+// ---------- Реплики ----------
+function showDialogue(text, mood = 0) {
+  if (typeTimer) clearInterval(typeTimer);
+  currentLineText = text;
+  setMood(mood);
+  $("speaker").textContent = "Женя";
+  const line = $("line"); line.textContent = "";
+  const chars = Array.from(text); let i = 0;
+  const delay = Math.max(5, Math.min(9, 680 / Math.max(chars.length, 1)));
+  typeTimer = setInterval(() => {
+    line.textContent += chars[i++] || "";
+    if (i >= chars.length) { clearInterval(typeTimer); typeTimer = null; }
+  }, delay);
+  const dlg = $("dialogueBox"); dlg.classList.remove("jump"); void dlg.offsetWidth; dlg.classList.add("jump");
+  if (!petting) bumpHero();
+  lineSound.currentTime = 0; lineSound.play().catch(() => {});
+}
+function finishTyping() { if (typeTimer) { clearInterval(typeTimer); typeTimer = null; } $("line").textContent = currentLineText; }
+// Последовательность реплик «нажми — следующая» (интро, возвращение)
+function runLines(lines, done) {
+  lineQueue = lines.slice(); lineDone = done;
+  $("dialogueBox").classList.add("clickable");
+  advanceLines();
+}
+function advanceLines() {
+  if (!lineQueue) return;
+  if (typeTimer) { finishTyping(); return; }
+  if (!lineQueue.length) { endLines(); return; }
+  const l = lineQueue.shift(); showDialogue(l.text, l.mood);
+  $("nextHint").textContent = lineQueue.length ? "ДАЛЬШЕ ▼" : "ПРОДОЛЖИТЬ ▼";
+}
+function endLines() {
+  const done = lineDone; lineQueue = null; lineDone = null;
+  $("dialogueBox").classList.remove("clickable"); $("nextHint").textContent = "✦ ✦ ✦";
+  if (done) done();
+}
+$("dialogueBox").addEventListener("click", () => { if (lineQueue) advanceLines(); });
+document.addEventListener("keydown", e => { if (lineQueue && (e.key === " " || e.key === "Enter")) { e.preventDefault(); advanceLines(); } });
+
+function setMood(index) {
+  moodIndex = index;
+  const L = LOOKS[look];
+  const base = L.sprites[index % L.sprites.length];
+  const src = (sceneSprite && flirtOk) ? FLIRT_SPRITE : (petting && spriteLoaded[L.loved] ? L.loved : base);
+  if ($("hero").getAttribute("src") !== src) $("hero").src = src;
+}
+
+// ---------- Состояние ----------
+function update() {
+  const newLevel = 1 + Math.floor(coins / 100);
+  if (gameStarted && newLevel > levelReached) { levelReached = newLevel; toast("Новый уровень!", "Теперь у тебя уровень " + newLevel, "star.png"); }
+  level = newLevel;
+  $("coins").textContent = coins; $("level").textContent = level; $("power").textContent = power; $("streak").textContent = streak;
+  updateFlirt();
+  checkAchievements();
+  saveGame();
+}
+function updateFlirt() {
+  const pct = Math.min(100, flirt);
+  $("flirtValue").textContent = pct + "%"; $("flirtFill").style.height = pct + "%";
+  const tier = Math.min(4, Math.floor(pct / 25));
+  $("flirtCaption").textContent = flirtLabels[tier];
+  if (tier > tierReached) {
+    const from = tierReached; tierReached = tier;
+    if (gameStarted) { for (let t = from + 1; t <= tier; t++) tierUp(t); }
+  }
+}
+function tierUp(t) {
+  const bonus = 30 * t; coins += bonus;
+  toast("Новый уровень близости", `${tierNames[t]} · +${bonus} монет`, "heart.png");
+  bumpHero(); update();
+}
+let checkingAch = false;
+function checkAchievements() {
+  if (!gameStarted || checkingAch) return;
+  let gained = 0;
+  ACHS.forEach(a => {
+    if (!ach.includes(a.id) && a.test()) { ach.push(a.id); coins += a.bonus; gained += a.bonus; toast(a.title, `${a.text} · +${a.bonus}`, "ach.png"); }
+  });
+  if (gained) { checkingAch = true; update(); checkingAch = false; }
+}
+function toast(title, text, file) {
+  const el = document.createElement("div"); el.className = "toast";
+  el.innerHTML = `${icon(file || "ach.png", "lg")}<div><b>${title}</b><small>${text}</small></div>`;
+  $("toasts").appendChild(el); setTimeout(() => el.remove(), 3800);
+}
+function pop(text, x, y) {
+  const el = document.createElement("div"); el.className = "float"; el.textContent = text;
+  const rect = $("charwrap").getBoundingClientRect();
+  const gameRect = $("game").getBoundingClientRect();
+  el.style.left = (x ?? Math.min(gameRect.right - 150, rect.left + rect.width * .78)) + "px";
+  el.style.top = (y ?? rect.top + rect.height * .48) + "px";
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+function popSmall(text, x, y) {
+  const el = document.createElement("div"); el.className = "float small"; el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+}
+function spawnHeart(x, y) {
+  const el = document.createElement("span"); el.className = "heart-fx"; el.textContent = "♥";
+  el.style.left = (x + Math.random() * 60 - 30) + "px"; el.style.top = (y - 10) + "px";
+  el.style.setProperty("--dx", (Math.random() * 50 - 25) + "px"); el.style.setProperty("--hs", (16 + Math.random() * 16) + "px");
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+function gainCoins(amount, countsForEarn = true) {
+  coins += amount;
+  if (countsForEarn && task?.id === "earn" && !task.completed) {
+    task.progress = Math.min(task.target, task.progress + amount);
+    if (task.progress >= task.target) { completeTask("Получилось! Кафе заработало нужную сумму. Ты настоящий спасатель! 💗", 1); return; }
+  }
+  update(); renderTask();
+}
+function bumpHero() {
+  const hero = $("hero"); hero.classList.remove("hop"); void hero.offsetWidth; hero.classList.add("hop");
+  setTimeout(() => hero.classList.remove("hop"), 450);
+}
+
+// ---------- Задания ----------
+function renderTask() {
+  if (!task) return;
+  const done = !!task.completed;
+  $("taskTitle").textContent = task.title;
+  $("taskDesc").textContent = done ? `Выполнено! Получено +${task.reward} монет. Следующее поручение уже скоро.` : (task.id === "cocoa" && inventory.cocoa > 0 ? "Какао уже в рюкзаке! Зажми слот с чашкой и перетащи её на Женю." : task.desc);
+  $("taskReward").textContent = done ? `✓ +${task.reward} 🪙` : "+" + task.reward + " 🪙";
+  const pct = done ? 100 : Math.min(100, task.progress / task.target * 100);
+  $("taskProgressFill").style.width = pct + "%";
+  $("taskProgressText").textContent = done ? "ГОТОВО" : (task.id === "earn" ? `${task.progress}/${task.target}` : task.id === "pet" ? "2 сек." : task.id === "cocoa" && inventory.cocoa ? "ГОТОВО К ПЕРЕНОСУ" : "ЖДЁТ ТЕБЯ");
+  $("complimentOptions").hidden = !(task.id === "compliment" && !done);
+  $("petGuide").hidden = !(task.id === "pet" && !done);   // подсказка-кольцо только в самом первом задании
+  if (!$("petGuide").hidden) positionPetGuide();
+}
+function loadTask() {
+  clearTimeout(taskAdvanceTimer);
+  const base = !tutorialDone ? PET_TASK : taskSequence[taskStage % taskSequence.length];
+  const cycle = tutorialDone ? Math.floor(taskStage / taskSequence.length) : 0;
+  task = {...base, progress:0, completed:false, reward:base.reward + cycle * 10};
+  if (task.id === "earn") { task.target = base.target + cycle * 15; task.desc = `Заработай ${task.target} монет: гладь Женю или собери чаевые в «Улучшениях».`; }
+  renderTask();
+  if (task.id === "pet") showDialogue("Зажми меня курсором и нежно води по кругу — буквально пару секунд…", 2);
+  else if (task.id === "compliment") showDialogue(flirt >= 50 ? "Мне так нравится, когда ты говоришь мне что-нибудь приятное… Что скажешь сегодня?" : "А скажешь мне что-нибудь приятное? Выбери комплимент, который действительно хочешь сказать!", flirt >= 50 ? 1 : 0);
+  else if (task.id === "cocoa") showDialogue("Что-то мне захотелось горячего какао… В «Улучшениях» есть вкладка с едой. Принесёшь мне чашечку?", flirt >= 50 ? 1 : 0);
+  else showDialogue("Мы отлично справляемся с кафе! Давай ещё немного подзаработаем — у меня уже есть идеи для нового уголка.", 1);
+  schedulePetGuide();
+}
+function completeTask(reaction, mood = 1) {
+  if (!task || task.completed) return;
+  const wasTutorial = task.id === "pet", reward = task.reward;
+  task.completed = true; completedTasks++;
+  if (wasTutorial) tutorialDone = true;
+  coins += reward;
+  update(); renderTask();
+  showDialogue(reaction, mood); pop("+" + reward); bumpHero();
+  clearTimeout(taskAdvanceTimer);
+  taskAdvanceTimer = setTimeout(() => { if (!wasTutorial) taskStage++; saveGame(true); loadTask(); }, 2300);
+}
+
+// ---------- Поглаживание ----------
+// Первое задание: зажать на Жене и провести курсором по кругу (~1 сек). После него — гладить можно всегда:
+// пока зажата кнопка и курсор двигается по Жене, каждые 0,3 с даётся монета, звучит ggh.mp3 и показывается loved.png.
+let lastPetMoveAt = 0, lastPetLineAt = 0, petTimer = null;
+const PET_TURN = Math.PI * 2 * .6, PET_TUTORIAL_MS = 2000;   // первое задание: круговое поглаживание 2 секунды
+const PET_LINES = [
+  ["Мм… приятно.", "Хи-хи, ты так нежно гладишь…", "Продолжай, мне нравится."],
+  ["Ой, как приятно… не останавливайся.", "Рядом с тобой так спокойно.", "Вот так… ещё чуть-чуть."],
+  ["Я могла бы так сидеть вечно…", "Ты самый лучший… мур.", "Мне так хорошо, что даже слов нет."]
+];
+function isTutorial() { return !!task && task.id === "pet" && !task.completed; }
+function petTarget() { return $("hero").hidden ? $("placeholder") : $("hero"); }
+function positionPetGuide() {
+  if (!isTutorial()) return;
+  const heroRect = petTarget().getBoundingClientRect();
+  const gameRect = $("game").getBoundingClientRect();
+  const guide = $("petGuide");
+  const w = guide.offsetWidth || 240;
+  const left = heroRect.left - gameRect.left + heroRect.width / 2 - w / 2;
+  const top = heroRect.top - gameRect.top + heroRect.height * .06;
+  guide.style.left = Math.max(8, Math.min(gameRect.width - w - 8, left)) + "px";
+  guide.style.top = Math.max(36, top) + "px";
+}
+window.addEventListener("resize", positionPetGuide);
+$("hero").addEventListener("load", () => requestAnimationFrame(positionPetGuide));
+function schedulePetGuide() { requestAnimationFrame(() => requestAnimationFrame(positionPetGuide)); }
+
+function setPetting(on) {
+  if (on === petting) return;
+  petting = on;
+  $("hero").classList.toggle("loved", on);
+  $("lovedTag").textContent = LOOKS[look].loved; $("lovedTag").hidden = !(on && !spriteLoaded[LOOKS[look].loved]);   // нет loved.png — показываем имя файла
+  setMood(moodIndex);
+}
+function endPet() {
+  petGesture = null; clearInterval(petTimer); petTimer = null;
+  setPetting(false); $("petGuide").classList.remove("active");
+}
+function startPetGesture(event) {
+  if (!gameStarted || sceneLock || lineQueue || petGesture || dragState) return;
+  event.preventDefault();
+  petGesture = {pointerId:event.pointerId, pts:[], rot:0, lastAngle:null, lastMoveAt:0, accum:0, activeMs:0, soundPlayed:false, x:event.clientX, y:event.clientY};
+  if (isTutorial()) $("petGuide").classList.add("active");
+  lastPetLineAt = Math.max(lastPetLineAt, performance.now() - 5000);
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+  clearInterval(petTimer); petTimer = setInterval(petLoop, 100);
+}
+function petLoop() {
+  const g = petGesture;
+  if (!g) { clearInterval(petTimer); petTimer = null; return; }
+  const moving = performance.now() - g.lastMoveAt < 180;
+  setPetting(moving);
+  if (moving && !g.soundPlayed) {                    // ggh.mp3 — один раз за это зажатие
+    g.soundPlayed = true;
+    try { petSound.currentTime = 0; } catch (e) {}
+    petSound.play().catch(() => {});
+  }
+  if (moving && isTutorial()) {                       // считаем время реального поглаживания; после 2 с и круга — успех
+    g.activeMs += 100;
+    if (g.activeMs >= PET_TUTORIAL_MS && Math.abs(g.rot) >= PET_TURN) { finishPetTutorial(); return; }
+  }
+  if (moving && tutorialDone) {                       // после первого задания: 1 монета (× улучшение) каждые 0,3 с
+    g.accum += 100;
+    if (g.accum >= 300) { g.accum -= 300; petTick(g.x, g.y); }
+  }
+}
+function petTick(x, y) {
+  petCount++;
+  popSmall("+" + power, x, y - 24); spawnHeart(x, y);
+  if (petCount % 10 === 0 && flirt < 40) { flirt++; }   // нежность понемногу повышает симпатию (до 40%)
+  gainCoins(power, true);
+  maybePetLine();
+}
+function maybePetLine() {
+  const now = performance.now();
+  if (now - lastPetLineAt < 9000 || lineQueue) return;
+  if (task?.id === "compliment" && !task.completed) return;
+  lastPetLineAt = now;
+  const arr = PET_LINES[flirt >= 60 ? 2 : flirt >= 25 ? 1 : 0];
+  showDialogue(arr[Math.floor(Math.random() * arr.length)], 2);
+}
+$("hero").addEventListener("pointerdown", startPetGesture);
+$("placeholder").addEventListener("pointerdown", startPetGesture);
+$("hero").addEventListener("dragstart", event => event.preventDefault());
+document.addEventListener("pointermove", event => {
+  const g = petGesture;
+  if (!g || event.pointerId !== g.pointerId) return;
+  const now = performance.now();
+  lastPetMoveAt = now;
+  const rect = petTarget().getBoundingClientRect();
+  const onHero = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+  const dist = Math.hypot(event.clientX - g.x, event.clientY - g.y);
+  g.x = event.clientX; g.y = event.clientY;
+  if (!onHero) { g.pts = []; g.lastAngle = null; return; }
+  if (dist >= 1.5) g.lastMoveAt = now;
+  if (!isTutorial()) return;
+  // первое задание: считаем плавное вращение вокруг центра движения
+  g.pts.push({x:event.clientX, y:event.clientY, t:now});
+  while (g.pts.length && now - g.pts[0].t > 800) g.pts.shift();
+  if (g.pts.length < 5) return;
+  let cx = 0, cy = 0; g.pts.forEach(p => { cx += p.x; cy += p.y; }); cx /= g.pts.length; cy /= g.pts.length;
+  const dx = event.clientX - cx, dy = event.clientY - cy;
+  if (Math.hypot(dx, dy) < 14) { g.lastAngle = null; return; }
+  const a = Math.atan2(dy, dx);
+  if (g.lastAngle !== null) {
+    let d = a - g.lastAngle;
+    if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+    if (Math.abs(d) < 1.2) g.rot += d;
+  }
+  g.lastAngle = a;
+});
+function stopPetGesture(event) {
+  if (!petGesture || (event && event.pointerId !== petGesture.pointerId)) return;
+  endPet();
+}
+document.addEventListener("pointerup", stopPetGesture);
+document.addEventListener("pointercancel", stopPetGesture);
+window.addEventListener("blur", () => endPet());
+
+function chooseCompliment(index) {
+  if (!task || task.id !== "compliment" || task.completed) return;
+  const choices = [
+    {gain:8, text:"Спасибо… Это очень мило. Ты умеешь поднять настроение! 💗"},
+    {gain:14, text:"С тобой даже обычный день особенный… Мне нравится, как ты это замечаешь."},
+    {gain:18, text:"Правда? Я столько сил вкладываю в кафе… Так приятно, что ты это видишь!"},
+    {gain:22, text:"Мне тоже очень нравится быть рядом с тобой. Давай сегодня подольше побудем вместе? 💕"}
+  ];
+  const selected = choices[index]; if (!selected) return;
+  flirt = Math.min(100, flirt + selected.gain); updateFlirt();
+  const tier = flirt >= 70 ? 2 : flirt >= 25 ? 1 : 0;
+  completeTask(selected.text, tier);
+}
+
+function renderInventory() {
+  const host = $("inventorySlots"); host.innerHTML = "";
+  if (inventory.cocoa > 0) {
+    const slot = document.createElement("div"); slot.className = "inventory-slot has-item"; slot.id = "cocoaSlot";
+    slot.innerHTML = `${itemArt("cocoa")}<span class="inventory-slot-name">${ITEMS.cocoa.name}</span><span class="inventory-count">${inventory.cocoa}</span>`;
+    slot.title = "Перетащи какао на Женю (или просто нажми)";
+    slot.addEventListener("pointerdown", startCocoaDrag);
+    host.appendChild(slot); $("inventoryHint").textContent = "Перетащи на Женю";
+  } else {
+    host.innerHTML = '<div class="inventory-slot"><span>ПУСТО</span></div>';
+    $("inventoryHint").textContent = "Пока пусто";
+  }
+}
+function startCocoaDrag(event) {
+  if (inventory.cocoa < 1 || dragState || sceneLock) return;
+  event.preventDefault();
+  const ghost = document.createElement("div"); ghost.className = "drag-ghost"; ghost.innerHTML = itemArt("cocoa");
+  ghost.style.left = event.clientX + "px"; ghost.style.top = event.clientY + "px"; document.body.appendChild(ghost);
+  dragState = {ghost, pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, moved:false};
+  $("inventoryHint").textContent = "Отпусти на Жене";
+}
+function overHero(event) {
+  const r = petTarget().getBoundingClientRect();
+  return event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+}
+function giveCocoa() {
+  if (inventory.cocoa < 1) return;
+  if (task?.id === "cocoa" && !task.completed) {
+    inventory.cocoa--; giftCount++;
+    completeTask("М-м-м, горячее какао! Ты запомнил, что я люблю. Спасибо, мне так приятно! ☕💗", flirt >= 50 ? 2 : 1);
+  } else {
+    showDialogue("Ой, какао! Давай оставим его на потом — у меня для нас ещё есть поручения. ☕", 1);
+  }
+}
+document.addEventListener("pointermove", event => {
+  if (!dragState || event.pointerId !== dragState.pointerId) return;
+  dragState.ghost.style.left = event.clientX + "px"; dragState.ghost.style.top = event.clientY + "px";
+  if (Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY) > 8) dragState.moved = true;
+  $("hero").classList.toggle("drop-ready", overHero(event));
+});
+document.addEventListener("pointerup", event => {
+  if (!dragState || event.pointerId !== dragState.pointerId) return;
+  const give = overHero(event) || !dragState.moved; // отпустил на Жене или просто нажал на слот
+  dragState.ghost.remove(); dragState = null; $("hero").classList.remove("drop-ready");
+  if (give) giveCocoa();
+  renderInventory();
+});
+
+function petZhenya() {
+  if (sceneLock || lineQueue || performance.now() - lastPetMoveAt < 400) return;   // клик после поглаживания не считаем
+  if (isTutorial()) { showDialogue("Зажми меня и проведи курсором по кругу — совсем чуть-чуть! 💗", 2); return; }
+  bumpHero();
+  if (task?.id === "compliment" && !task.completed) return;
+  showDialogue(flirt >= 70 ? "Ты опять здесь… Мне это нравится. 💗" : ["Хи-хи, щекотно! А если поводить по мне курсором — будет приятнее.", "Ой! Ты меня напугал… или нет? Хи-хи."][Math.floor(Math.random() * 2)], flirt >= 70 ? 2 : 1);
+}
+$("hero").addEventListener("click", petZhenya);
+$("hero").onerror = () => { $("hero").hidden = true; $("placeholder").hidden = false; $("placeholder").innerHTML = `Здесь появится Женя<span class="ph-file">${$("hero").getAttribute("src")}</span>`; };
+$("hero").onload = () => { $("hero").hidden = false; $("placeholder").hidden = true; requestAnimationFrame(positionPetGuide); };
+
+// ---------- Сцена после первого поглаживания (один раз) ----------
+// 0 с: всё сразу — кнопки исчезают, «...», новый спрайт, окно диалога трясётся
+// 3 с: экран затухает до чёрного за 2 с; когда он ПОЛНОСТЬЮ чёрный — чуть позже (0,3 с) один раз играет rustle.mp3,
+//      и чёрный уходит чуть позже конца звука (0,3 с). change.mp3 играет один раз в момент смены спрайта (в самом начале сцены)
+// после чёрного: интерфейс возвращается, начинается следующее задание, новый спрайт больше не используется
+const SCENE_SHOW_MS = 3000, SCENE_FADE_MS = 2000, SCENE_SOUND_DELAY_MS = 300, SCENE_SOUND_TAIL_MS = 300, SCENE_REVEAL_MS = 700;
+let sceneSprite = false;
+function playSceneSound(done) {
+  let finished = false, fallback = null;
+  const finish = () => {
+    if (finished) return; finished = true;
+    clearTimeout(fallback); clearTimeout(safety); rustleSound.removeEventListener("ended", finish); done();
+  };
+  const safety = setTimeout(finish, 4500);              // страховка, если звук завис
+  rustleSound.addEventListener("ended", finish);
+  try { rustleSound.pause(); rustleSound.currentTime = 0; } catch (e) {}
+  const p = rustleSound.play();
+  if (p && p.catch) p.catch(() => { fallback = setTimeout(finish, 1500); });   // файла нет — ждём 1,5 с в тишине
+}
+function finishPetTutorial() {
+  if (!flirtScene) { startFlirtScene(); return; }      // первый раз — сцена
+  endPet();                                             // (сцена уже была — задание закрывается как обычное)
+  completeTask("Хи-хи! Это было так приятно… Теперь ты можешь гладить меня когда захочешь — просто води по мне курсором! 💗", 2);
+  toast("Гладить можно всегда", "Води курсором по Жене — за каждые 0,3 с монета", "heart.png");
+}
+function startFlirtScene() {
+  if (sceneLock) return;
+  sceneLock = true;                                      // полностью блокируем игру
+  endPet(); petSound.pause();                            // стоп поглаживания и ggh.mp3
+  if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+  sceneSprite = true; musicOff(bgmGame, 700);            // музыка затухает вместе со сменой состояния
+  document.body.classList.add("scene");                  // всё одновременно: кнопки пропали, окно трясётся
+  $("line").textContent = "...";
+  $("flirtTag").hidden = flirtOk;                        // нет файла — видно его имя
+  $("blackout").classList.add("block");
+  setMood(moodIndex);                                    // и спрайт меняется в тот же момент
+  const hero = $("hero"); hero.classList.remove("morph"); void hero.offsetWidth; hero.classList.add("morph");   // растяжка при смене
+  setTimeout(() => hero.classList.remove("morph"), 900);
+  try { changeSound.currentTime = 0; } catch (e) {}
+  changeSound.play().catch(() => {});                    // change.mp3 — звук смены образа
+  setTimeout(sceneFadeOut, SCENE_SHOW_MS);               // 3 секунды без кнопки «продолжить»
+}
+function sceneFadeOut() {
+  const bo = $("blackout");
+  bo.style.transitionDuration = SCENE_FADE_MS + "ms"; bo.classList.add("on");   // затухание 2 с
+  let fadeDone = false, soundDone = false;
+  const check = () => { if (fadeDone && soundDone) setTimeout(endFlirtScene, SCENE_SOUND_TAIL_MS); };
+  setTimeout(() => { fadeDone = true; check(); }, SCENE_FADE_MS);
+  playSceneSound(() => { soundDone = true; check(); });   // rustle.mp3 — ровно один запуск, в начале затемнения
+}
+function endFlirtScene() {
+  const bo = $("blackout");
+  // всё делаем под чёрным экраном
+  document.body.classList.add("noanim"); document.body.classList.remove("scene"); sceneSprite = false; $("flirtTag").hidden = true;
+  setTimeout(() => document.body.classList.remove("noanim"), 150);
+  flirtScene = true;                                     // флаг «сцена была»
+  const reward = task.reward;
+  task.completed = true; completedTasks++; tutorialDone = true; coins += reward;   // награда — один раз
+  update(); saveGame(true);
+  loadTask();                                            // сразу следующее задание, обычный спрайт
+  bo.style.transitionDuration = SCENE_REVEAL_MS + "ms"; bo.classList.remove("on");   // чёрный уходит
+  setTimeout(() => { pop("+" + reward); }, 350);
+  setTimeout(() => { bo.classList.remove("block"); bo.style.transitionDuration = ""; sceneLock = false; lastActive = performance.now(); musicOn(bgmGame); setTimeout(showOutfitReward, 500); }, SCENE_REVEAL_MS + 50);   // музыка снова — когда всё вернулось
+}
+
+// ---------- Появление Жени, интро, ежедневная награда ----------
+function playEntrance() {
+  document.body.classList.remove("pre");
+  const cw = $("charwrap"); cw.classList.remove("entering"); void cw.offsetWidth; cw.classList.add("entering");
+  setTimeout(() => cw.classList.remove("entering"), 2100);
+}
+function runIntro() {
+  document.body.classList.add("intro"); playEntrance();
+  setTimeout(() => {
+    document.body.classList.remove("pre-ui");
+    runLines(INTRO_LINES, () => { document.body.classList.remove("intro"); seen = true; saveGame(true); loadTask(); });
+  }, 1100);
+}
+function startGame() {
+  gameStarted = true; musicOn(bgmGame);                   // popp.mp3 — с самого начала вступления
+  if (!seen) {                                   // первый визит: появление + несколько реплик, затем «Погладь её»
+    lastDay = dayKey(0); streak = 1; update();
+    runIntro(); return;
+  }
+  playEntrance();
+  const today = dayKey(0); let bonusLine = null;
+  if (lastDay !== today) {                       // новый день: награда и серия
+    streak = lastDay === dayKey(-1) ? streak + 1 : 1; lastDay = today;
+    const bonus = 20 + Math.min(streak, 7) * 10; coins += bonus; update();
+    toast("Награда за визит", `+${bonus} монет · серия ${streak} дн.`, "gift.png");
+    bonusLine = `С возвращением! Я скучала… Держи ${bonus} монет за визит — мы вместе уже ${streak} дн. подряд!`;
+  }
+  setTimeout(() => {
+    document.body.classList.remove("pre-ui");
+    if (bonusLine) runLines([{text:bonusLine, mood:1}], loadTask); else loadTask();
+    if (flirtScene && !flirtClaimed) setTimeout(showOutfitReward, 1500);
+  }, 900);
+}
+// Жене «скучно», если игрок давно ничего не делает
+let lastActive = performance.now(), lastNudgeAt = 0;
+["pointerdown", "pointermove", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastActive = performance.now(); }, {passive:true}));
+function idleLine() {
+  if (isTutorial()) return ["Эй, ты тут? Зажми меня и проведи курсором по кругу — это совсем просто!", 2];
+  if (task?.id === "compliment" && !task.completed) return ["Я жду твой комплимент… не стесняйся, выбери любой! 💗", 1];
+  if (task?.id === "cocoa" && !task.completed) return [inventory.cocoa > 0 ? "Какао уже в рюкзаке… перетащи чашечку на меня, пока оно горячее!" : "Так хочется горячего какао… Загляни в «Улучшения» → «Еда».", 1];
+  const pool = [["Ты ещё здесь? Можешь погладить меня — просто води курсором по мне.", 1], ["Мне немного скучно… Давай что-нибудь придумаем?", 0], ["Знаешь, рядом с тобой даже тишина уютная…", flirt >= 50 ? 2 : 1], ["Кстати, загляни в «Улучшения» — вдруг там есть что-то вкусненькое для меня?", 1]];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+setInterval(() => {
+  if (!gameStarted || sceneLock || lineQueue || currentModal || petGesture || dragState || !task) return;
+  const now = performance.now();
+  if (now - lastActive < 18000 || now - lastNudgeAt < 22000) return;
+  lastNudgeAt = now;
+  const [text, mood] = idleLine(); showDialogue(text, mood);
+}, 1000);
+
+// ---------- Значки-заглушки: пока нет PNG, показывается имя файла ----------
+function icon(file, size) {
+  return `<em class="ico${size ? " " + size : ""}"><img src="${file}" alt="" draggable="false" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"><b>${file}</b></em>`;
+}
+function initIcons() {
+  document.querySelectorAll("[data-ico]").forEach(el => { el.outerHTML = icon(el.dataset.ico, el.dataset.size); });
+  document.querySelectorAll(".navbtn").forEach(btn => {
+    const m = /url\(["']?([^"')]+)/.exec(btn.style.backgroundImage || ""); if (!m) return;
+    const label = document.createElement("em"); label.className = "btn-file"; label.textContent = m[1]; btn.appendChild(label);
+    const probe = new Image(); probe.onload = () => btn.classList.add("has-img"); probe.src = m[1];
+  });
+}
+
+// ---------- Заставка с загрузкой ----------
+const ASSETS = ["fon.jpg","zhenya_flirt2.png","zhenya_flirt3.png","zhenya_flirtloved.png","tab_zhenya.png","zhenya_idle.png","zhenya_smile.png","zhenya_shy.png","zh.png","zhlet.png","zhstar.png","zhevening.png",
+  "btn_shop.png","btn_wardrobe.png","btn_quests.png","btn_profile.png","btn_settings.png",
+  "kakao.png","upgrade.png","tips.png","coin.png","star.png","heart.png","tab_food.png","tab_upgrades.png",
+  "ico_wardrobe.png","ico_quests.png","ico_profile.png","ico_settings.png","loved.png","zhenya_flirt.png","streak.png","ach.png","gift.png"];
+function initSplash() {
+  const title = $("splashTitle"); let n = 0;
+  "Женя МОД: переодевание".split(" ").forEach(word => {
+    const w = document.createElement("span"); w.className = "w";
+    Array.from(word).forEach(ch => { const l = document.createElement("span"); l.textContent = ch; l.style.setProperty("--i", n++); w.appendChild(l); });
+    title.appendChild(w);
+  });
+  const parts = $("splashParticles");
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement("i"), size = 5 + Math.random() * 9;
+    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${6 + Math.random() * 7}s;animation-delay:${-Math.random() * 10}s`;
+    parts.appendChild(p);
+  }
+  const missing = new Set(); let done = 0;
+  ASSETS.forEach(file => { const im = new Image(); im.onload = () => done++; im.onerror = () => { done++; missing.add(file); }; im.src = file; });
+  [clickSound, lineSound, petSound, rustleSound, changeSound, startSound, choiceSound, bgmMenu, bgmGame].forEach(a => a.addEventListener("error", () => missing.add(a.src.split("/").pop())));
+  const t0 = performance.now(), MIN = 900; let shown = 0, ready = false;   // быстрая загрузка (~1 с)
+  function tick() {
+    const el = performance.now() - t0;
+    const real = el > 9000 ? 1 : done / ASSETS.length;
+    const target = Math.min(real, el / MIN);
+    shown += (target - shown) * .3; if (target - shown < .01) shown = target;
+    $("splashFill").style.width = (shown * 100) + "%";
+    if (shown >= 1) {
+      ready = true; $("splash").classList.add("ready");
+      $("splashStatus").textContent = "";
+      const sc = document.querySelector(".splash-center"); sc.classList.add("flicker"); setTimeout(() => sc.classList.remove("flicker"), 800);   // мерцание на 100%
+      musicOn(bgmMenu);                                     // fon.mp3
+      const resumeMenu = () => { if (bgmMenu._want && bgmMenu.paused) bgmMenu.play().catch(() => {}); };   // если браузер заблокировал автозапуск
+      document.addEventListener("pointerdown", resumeMenu, {once:true}); document.addEventListener("keydown", resumeMenu, {once:true});
+      $("splashStart").hidden = false;
+      if (missing.size) console.info("Нет файлов (" + missing.size + "): " + [...missing].sort().join(", "));
+      return;
+    }
+    $("splashStatus").textContent = `ЗАГРУЗКА… ${Math.floor(shown * 100)}%`;
+    requestAnimationFrame(tick);
+  }
+  tick();
+  let begun = false;
+  function begin() {
+    if (!ready || begun) return;
+    begun = true;
+    [lineSound, petSound].forEach(a => {            // «разблокируем» звук внутри нажатия
+      try { a.muted = true; const p = a.play(); Promise.resolve(p).then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) { a.muted = false; }
+    });
+    startSound.currentTime = 0; startSound.play().catch(() => {});     // start.mp3
+    musicOff(bgmMenu, 700);
+    $("splash").classList.add("out"); setTimeout(() => $("splash").remove(), 900);
+    startGame();
+  }
+  $("splashStart").addEventListener("click", begin);
+  document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") begin(); });
+}
+
+function openModal(which, sub) {
+  currentModal = which;
+  if (which === "shop") { shopCategoryCurrent = sub || "food"; $("modalWindow").classList.add("shop-modal"); renderShop(); }
+  else if (which === "wardrobe") { $("modalWindow").classList.add("shop-modal"); renderWardrobe(); }
+  else {
+    $("modalWindow").classList.remove("shop-modal");
+    let content = "";
+    if (which === "quests") content = `<h2>${icon("ico_quests.png","lg")} Задания</h2><p class="muted">Выполняй поручения, чтобы получать награды, повышать симпатию и открывать новые реакции.</p><div class="item"><div><b>${task.title}</b><p>${task.desc}</p></div><b>${task.completed ? "✓" : "…"}</b></div><div class="item"><div><b>Симпатия</b><p>Комплименты постепенно меняют то, как Женя общается с тобой.</p></div><b>${flirt}%</b></div>`;
+    if (which === "profile") content = `<h2>${icon("ico_profile.png","lg")} Профиль</h2><div class="item"><b>Монеты</b><b>${coins} ${icon("coin.png")}</b></div><div class="item"><b>Уровень</b><b>${level}</b></div><div class="item"><b>Монет за 0,3 с поглаживания</b><b>+${power}</b></div><div class="item"><b>Поглаживаний</b><b>${petCount}</b></div><div class="item"><b>Дней подряд</b><b>${streak}</b></div><div class="item"><b>Симпатия</b><b>${flirt}%</b></div><div class="item"><b>Открыто нарядов</b><b>${flirtClaimed ? 2 : 1}/2</b></div><div class="item"><b>Выполнено заданий</b><b>${completedTasks}</b></div><div class="item"><b>Достижения</b><b>${ach.length}/${ACHS.length}</b></div>`;
+    if (which === "settings") content = `<h2>${icon("ico_settings.png","lg")} Настройки</h2><p class="muted">Прогресс сохраняется в браузере автоматически. Визуальные материалы и аудио подключаются файлами проекта.</p><div class="item"><b>Текущий этап</b><span>${completedTasks + 1}</span></div><button class="action" onclick="resetGame()">Сбросить прогресс</button>`;
+    $("modalContent").innerHTML = content;
+  }
+  $("shade").classList.add("open");
+}
+function renderShop() {
+  const isFood = shopCategoryCurrent === "food";
+  const wait = Math.max(0, Math.ceil((tipReadyAt - Date.now()) / 1000));
+  const cost = 50 + upgrade * 75;
+  let cards = "";
+  if (isFood) {
+    cards = `<article class="shop-product"><div class="product-art cocoa-art">${itemArt("cocoa")}</div><div class="product-copy"><h3>Горячее какао</h3><p>Нежное какао с маршмеллоу. Купи чашечку и отнеси Жене из рюкзака.</p></div><div class="product-buy"><b>15 ${icon("coin.png")}</b><button class="action" onclick="buyCocoa()" ${coins < 15 ? "disabled" : ""}>Купить</button></div></article>
+    <article class="shop-product shop-product-empty"><div class="product-art"><span>✧</span></div><div class="product-copy"><h3>Новое угощение</h3><p>Здесь появятся другие вкусности для Жени.</p></div><div class="product-buy"><b>Скоро</b><button class="action" disabled>Скоро</button></div></article>`;
+  } else {
+    cards = `<article class="shop-product"><div class="product-art upgrade-art">${itemArt("upgrade")}</div><div class="product-copy"><h3>Ласковые прикосновения</h3><p>Каждые 0,3 с поглаживания приносят на одну монету больше.</p></div><div class="product-buy"><b>${cost} ${icon("coin.png")}</b><button class="action" onclick="buyUpgrade()" ${coins < cost ? "disabled" : ""}>Улучшить</button></div></article>
+    <article class="shop-product"><div class="product-art tips-art">${itemArt("tips")}</div><div class="product-copy"><h3>Чаевые кафе</h3><p>Собери небольшую помощь от довольных посетителей. Обновляется раз в 45 секунд.</p></div><div class="product-buy"><b>${wait ? `через ${wait} сек.` : `${25 + level * 5} ${icon("coin.png")}`}</b><button class="action" onclick="bonus()" ${wait ? "disabled" : ""}>${wait ? "Ожидание" : "Собрать"}</button></div></article>`;
+  }
+  $("modalContent").innerHTML = `<div class="shop-layout">
+    <aside class="shop-sidebar"><div class="shop-brand"><span>ЖМ</span><div><b>МАГАЗИН</b><small>для Жени</small></div></div>
+      <button class="shop-tab ${isFood ? "active" : ""}" onclick="shopCategory('food')">${icon("tab_food.png")}<b>Еда</b><i>›</i></button>
+      <button class="shop-tab ${!isFood ? "active" : ""}" onclick="shopCategory('upgrades')">${icon("tab_upgrades.png")}<b>Улучшения</b><i>›</i></button>
+    </aside>
+    <section class="shop-main"><header class="shop-header"><div><div class="shop-kicker">МАЛЕНЬКИЕ РАДОСТИ</div><h2>${isFood ? "Еда для Жени" : "Улучшения кафе"}</h2><p>${isFood ? "Выбирай, чем порадовать Женю" : "Сделай каждое взаимодействие ценнее"}</p></div><div class="shop-wallet">${icon("coin.png","lg")} <b>${coins}</b></div></header>
+      <div class="shop-grid">${cards}</div>
+    </section>
+  </div>`;
+}
+function shopCategory(category) { shopCategoryCurrent = category; renderShop(); }
+function buyCocoa() {
+  if (coins < 15) { showDialogue("Кажется, пока не хватает монет на какао. Давай немного подзаработаем?", 0); return; }
+  coins -= 15; inventory.cocoa++; update(); renderInventory(); closeModal();
+  renderTask(); showDialogue("Ура, какао куплено! Теперь найди чашечку в рюкзаке и перетащи её на меня. ☕", 1);
+}
+function closeModal() { $("shade").classList.remove("open"); $("modalWindow").classList.remove("shop-modal"); currentModal = ""; }
+function buyUpgrade() {
+  const cost = 50 + upgrade * 75;
+  if (coins < cost) { showDialogue("Нам пока не хватает монет на это улучшение. Поищем ещё немного?", 0); return; }
+  coins -= cost; upgrade++; power++; update(); renderShop();
+}
+function bonus() {
+  if (Date.now() < tipReadyAt) { renderShop(); return; }
+  tipReadyAt = Date.now() + 45000; const amount = 25 + level * 5;
+  gainCoins(amount, true); closeModal(); pop("ЧАЕВЫЕ +" + amount);
+  showDialogue("Ого, посетители оставили нам хорошие чаевые! Положим их в копилку кафе.", 1);
+}
+function renderWardrobe() {
+  const card = id => { const L = LOOKS[id]; return `<button class="look-card ${look === id ? "selected" : ""}" onclick="chooseLook('${id}')"><span class="look-check">✓</span><div class="look-thumbs">${L.sprites.map(fileArt).join("")}</div><b class="look-name">${L.name}</b></button>`; };
+  $("modalContent").innerHTML = `<div class="shop-layout">
+    <aside class="shop-sidebar"><div class="shop-brand"><span>НР</span><div><b>НАРЯДЫ</b><small>для Жени</small></div></div>
+      <button class="shop-tab active">${icon("tab_zhenya.png")}<b>Женя</b><i>›</i></button>
+    </aside>
+    <section class="shop-main"><header class="shop-header"><div><div class="shop-kicker">ГАРДЕРОБ</div><h2>Наряды Жени</h2><p>Выбери образ — спрайты Жени сменятся</p></div></header>
+      <div class="look-grid">${card("default")}${flirtClaimed ? card("flirt") : '<div class="look-card empty"></div>'}<div class="look-card empty"></div></div>
+    </section>
+  </div>`;
+}
+function chooseLook(id) {
+  if (!LOOKS[id] || (id === "flirt" && !flirtClaimed)) return;
+  look = id; setMood(moodIndex); update(); renderWardrobe();
+}
+// ---------- Окно «Открыт новый наряд» ----------
+function showOutfitReward() {
+  if (flirtClaimed || rewardOpen) return;
+  rewardOpen = true;
+  const box = $("outfitReward"), card = $("orCard");
+  $("orArt").innerHTML = fileArt(FLIRT_SPRITE);
+  card.style.cssText = ""; box.className = ""; box.hidden = false; box.classList.add("show");
+}
+function claimOutfit() {
+  const box = $("outfitReward");
+  if (!rewardOpen || box.classList.contains("flying")) return;
+  const card = $("orCard"), btn = $("wardrobeBtn");
+  flirtClaimed = true; saveGame(true);
+  box.classList.add("flying");                                         // затемнение фона уходит
+  const a = card.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  card.style.animation = "none"; void card.offsetWidth;
+  card.style.transition = "transform .55s cubic-bezier(.6,0,.2,1), opacity .55s ease-in";
+  card.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(.05, b.width / a.width)})`; card.style.opacity = ".1";
+  setTimeout(() => {                                                    // карточка «улетела» в кнопку «Наряды»
+    box.hidden = true; box.className = ""; rewardOpen = false;
+    btn.classList.add("pulse"); setTimeout(() => btn.classList.remove("pulse"), 750);
+    toast("Наряд добавлен", "Выбрать его можно в «Наряды»", "ach.png");
+  }, 600);
+}
+$("orBtn").addEventListener("click", claimOutfit);
+function resetGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  clearTimeout(taskAdvanceTimer); endPet(); lineQueue = null; lineDone = null; task = null;
+  coins = 0; power = 1; level = 1; levelReached = 1; upgrade = 0; taskStage = 0; flirt = 0; tierReached = 0;
+  tutorialDone = false; flirtScene = false; sceneLock = false; sceneSprite = false; document.body.classList.remove("scene"); flirtClaimed = false; look = "default"; rewardOpen = false; $("outfitReward").hidden = true; musicOn(bgmGame); completedTasks = 0; petCount = 0; giftCount = 0; streak = 1; lastDay = dayKey(0); ach = []; seen = false; tipReadyAt = 0; inventory.cocoa = 0;
+  $("hero").src = LOOKS.default.sprites[0]; renderInventory(); closeModal(); update();
+  $("petGuide").hidden = true; $("complimentOptions").hidden = true;
+  runIntro();
+}
+$("shade").addEventListener("click", event => { if (event.target === $("shade")) closeModal(); });
+
+loadGame(); update(); renderInventory(); initIcons(); initSplash();
+if ($("hero").complete && $("hero").naturalWidth > 0) { $("hero").hidden = false; $("placeholder").hidden = true; schedulePetGuide(); }
+</script></body></html>
