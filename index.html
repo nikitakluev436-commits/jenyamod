@@ -425,7 +425,7 @@ function setMood(index) {
 // ---------- Состояние ----------
 function update() {
   const newLevel = 1 + Math.floor(coins / 100);
-  if (gameStarted && newLevel > levelReached) { levelReached = newLevel; toast("Новый уровень!", "Теперь у тебя уровень " + newLevel, "star.png"); }
+  if (gameStarted && newLevel > levelReached) { levelReached = newLevel; }
   level = newLevel;
   $("coins").textContent = coins; $("level").textContent = level; $("power").textContent = power; $("streak").textContent = streak;
   updateFlirt();
